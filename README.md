@@ -183,3 +183,7 @@ firmware/pod_b/   Pod B beam sender sketch
 docs/             Build guide, build notes and the images on this page
 CHANGELOG.md      What changed and when
 ```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

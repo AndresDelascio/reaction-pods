@@ -9,4 +9,5 @@ Project state: simulation only. No hardware is built.
 - **Brightness:** full in the simulator (which draws the panel dim), 40 of 255 on the real build. The hardware value is unchanged.
 - **Pod B firmware:** beam sender added as written. Not compiled yet.
 - **Simulator check:** all 8 serial tests and the three drills passed in Wokwi on this version.
+- **Licence:** MIT.
 - **Docs:** README, progress graphic, simulator recording, circuit and layout drawings, build guide and build notes.
