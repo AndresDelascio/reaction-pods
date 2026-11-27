@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "author": "Andres Delascio",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "id": "esp",
+      "type": "board-esp32-c3-devkitm-1",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "id": "matrix",
+      "type": "wokwi-neopixel-matrix",
+      "top": -250,
+      "left": -60,
+      "attrs": {
+        "rows": "8",
+        "cols": "8"
+      }
+    },
+    {
+      "id": "r1",
+      "type": "wokwi-resistor",
+      "top": 230,
+      "left": -140,
+      "attrs": {
+        "value": "330"
+      }
+    },
+    {
+      "id": "imu",
+      "type": "wokwi-mpu6050",
+      "top": 40,
+      "left": 230,
+      "attrs": {}
+    },
+    {
+      "id": "pot",
+      "type": "wokwi-potentiometer",
+      "top": -120,
+      "left": -250,
+      "attrs": {
+        "value": "1023"
+      }
+    },
+    {
+      "id": "beam",
+      "type": "wokwi-slide-switch",
+      "top": 190,
+      "left": 240,
+      "attrs": {}
+    },
+    {
+      "id": "r2",
+      "type": "wokwi-resistor",
+      "top": 195,
+      "left": -250,
+      "attrs": {
+        "value": "1000"
+      }
+    },
+    {
+      "id": "irled",
+      "type": "wokwi-led",
+      "top": 170,
+      "left": -300,
+      "attrs": {
+        "color": "red",
+        "label": "IR"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "esp:10",
+      "r1:2",
+      "limegreen",
+      []
+    ],
+    [
+      "r1:1",
+      "matrix:DIN",
+      "limegreen",
+      [
+        "h-20",
+        "v-330"
+      ]
+    ],
+    [
+      "matrix:VCC",
+      "esp:5V.1",
+      "darkred",
+      [
+        "v40"
+      ]
+    ],
+    [
+      "matrix:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v20"
+      ]
+    ],
+    [
+      "imu:VCC",
+      "esp:3V3.1",
+      "red",
+      [
+        "v-60",
+        "h-260"
+      ]
+    ],
+    [
+      "imu:GND",
+      "esp:GND.8",
+      "black",
+      [
+        "v-20"
+      ]
+    ],
+    [
+      "imu:SDA",
+      "esp:6",
+      "blue",
+      [
+        "v-10"
+      ]
+    ],
+    [
+      "imu:SCL",
+      "esp:7",
+      "gold",
+      [
+        "v-30"
+      ]
+    ],
+    [
+      "imu:INT",
+      "esp:5",
+      "purple",
+      [
+        "v-40"
+      ]
+    ],
+    [
+      "pot:VCC",
+      "esp:3V3.2",
+      "red",
+      [
+        "v20"
+      ]
+    ],
+    [
+      "pot:GND",
+      "esp:GND.3",
+      "black",
+      [
+        "v20"
+      ]
+    ],
+    [
+      "pot:SIG",
+      "esp:1",
+      "orange",
+      [
+        "v20"
+      ]
+    ],
+    [
+      "beam:2",
+      "esp:4",
+      "deepskyblue",
+      []
+    ],
+    [
+      "beam:1",
+      "esp:GND.7",
+      "black",
+      []
+    ],
+    [
+      "beam:3",
+      "imu:VCC",
+      "red",
+      []
+    ],
+    [
+      "esp:3",
+      "r2:2",
+      "magenta",
+      []
+    ],
+    [
+      "r2:1",
+      "irled:A",
+      "magenta",
+      []
+    ],
+    [
+      "irled:C",
+      "esp:GND.2",
+      "black",
+      [
+        "v20"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
