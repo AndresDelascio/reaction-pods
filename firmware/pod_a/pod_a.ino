@@ -138,6 +138,15 @@ bool beamBroken() {
   return millis() - lastBeamSeen > BEAM_GAP_MS;
 }
 
+// Used before arming a beam cue: watch the receiver for up to BEAM_GAP_MS for one burst from Pod B.
+// Returns as soon as a burst is seen, so it waits the full time only when there is no beam.
+bool beamPresent() {
+  unsigned long t0 = millis();
+  while (millis() - t0 <= BEAM_GAP_MS)
+    if (digitalRead(PIN_BEAM) == LOW) return true;
+  return false;
+}
+
 int battMv() {
 #if SIM
   return 4000;
@@ -150,6 +159,13 @@ int battMv() {
 bool cueActive = false, useT = false, useI = false, useB = false;
 unsigned long cueStart = 0, cueTimeout = 0;
 String cueGlyph;
+
+// Stop a running cue without reporting a result (a drill or "clear" takes over the matrix).
+void cancelCue() {
+  if (!cueActive) return;
+  cueActive = false;
+  setIR(false);
+}
 
 void endCue(const char *event, unsigned long rt) {
   cueActive = false;
@@ -186,7 +202,7 @@ void startDrill(int m) {
   drillMode = m;
   drillStep = -1;                 // -1 so the first runDrill() call shows step 0
   drillNextAt = millis();         // show the first frame right away
-  cueActive = false;              // a drill takes over the matrix, cancel any cue
+  cancelCue();                    // a drill takes over the matrix, cancel any cue
   Serial.printf("{\"ok\":\"drill\",\"drill\":%d}\n", m);
 }
 
@@ -280,7 +296,7 @@ void handle(String line) {
   uint32_t c;
 
   if (cmd == "test") runTest();
-  else if (cmd == "clear") { cueActive = false; drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
+  else if (cmd == "clear") { cancelCue(); drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
   else if (cmd == "status")
     Serial.printf("{\"tof_mm\":%d,\"g\":%.2f,\"beam\":%d,\"batt_mv\":%d,\"ir\":%d}\n",
                   readTofMm(), readG(), beamBroken(), battMv(), irOn);
@@ -295,14 +311,18 @@ void handle(String line) {
   }
   else if (cmd == "cue") {
     if (n != 7 || !parseRGB(2, c)) { Serial.println("{\"err\":\"args\"}"); return; }
+    // Check everything in local variables first, so a rejected command cannot change a cue that is already running.
     String m = tok[5];
-    useT = m.indexOf('t') >= 0; useI = m.indexOf('i') >= 0; useB = m.indexOf('b') >= 0;
+    bool t = m.indexOf('t') >= 0, i = m.indexOf('i') >= 0, b = m.indexOf('b') >= 0;
     long to = tok[6].toInt();
-    if (!(useT || useI || useB) || to <= 0) { Serial.println("{\"err\":\"args\"}"); return; }
+    if (!(t || i || b) || to <= 0) { Serial.println("{\"err\":\"args\"}"); return; }
+    // No beam at the start (Pod B off or not aimed) would read as an instant break, so refuse to start.
+    if (b && !beamPresent()) { Serial.println("{\"err\":\"beam\"}"); return; }
     if (!drawGlyph(tok[1], c)) { Serial.println("{\"err\":\"glyph\"}"); return; }
+    useT = t; useI = i; useB = b;
     cueGlyph = tok[1];
     cueTimeout = to;
-    if (useB) setIR(true);
+    setIR(useB);     // sim stand-in LED: on for a beam cue, off otherwise
     lastBeamSeen = millis();   // start the gap window now; a stale timestamp would read as an instant break
     cueStart = millis();
     cueActive = true;
