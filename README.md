@@ -57,7 +57,7 @@ I coach soccer, and I want sprint times and reaction drills at practice without 
 
 <img src="docs/images/one-board-vs-two.png" width="420" alt="Drawing comparing one board keeping both times against two boards that would need to be synced">
 
-The project is human-led engineering with AI-assisted implementation. Every firmware change is run in the Wokwi simulator and checked against the expected serial output before it goes in.
+Every firmware change is run in the Wokwi simulator and checked against the expected serial output before it goes in.
 
 ### Three problems caught from the datasheets
 
