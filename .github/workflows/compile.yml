@@ -1,0 +1,33 @@
+# Compiles both sketches for the board named in the README (ESP32C3 Dev Module, USB CDC On Boot
+# enabled) and runs the host test of the beam logic. Compiling does not prove the firmware works.
+name: compile
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      FQBN: esp32:esp32:esp32c3:CDCOnBoot=cdc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host test of the beam logic (Python standard library only)
+        run: python3 -m unittest discover -s tests
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install the ESP32 core and the libraries the sketches include
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install "Adafruit NeoPixel" "VL53L0X"
+
+      - name: Pod A, simulator build (SIM=1)
+        run: arduino-cli compile --fqbn "$FQBN" --build-property "compiler.cpp.extra_flags=-DSIM=1" firmware/pod_a
+
+      - name: Pod A, hardware build (SIM=0)
+        run: arduino-cli compile --fqbn "$FQBN" --build-property "compiler.cpp.extra_flags=-DSIM=0" firmware/pod_a
+
+      - name: Pod B
+        run: arduino-cli compile --fqbn "$FQBN" firmware/pod_b

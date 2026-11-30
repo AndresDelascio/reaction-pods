@@ -7,7 +7,9 @@
 //   1 | 2 | 3 = training drills, p = pause   (see "Training drills" below)
 // Events are one JSON line each — the same payload the pod will later send over ESP-NOW.
 
+#ifndef SIM        // the build command can set this (-DSIM=0) without editing the file
 #define SIM 1
+#endif
 
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>
@@ -27,6 +29,18 @@ const int TOF_TRIGGER_MM = 300;     // hand closer than this = hit
 const float IMPACT_G = SIM ? 2.0 : 3.5;  // |a| above this = hit (Wokwi sliders cap at ±2 g)
 const int BATT_CUTOFF_MV = 3400;    // DW01 cuts at ~2.4 V, too low for matrix/regulator
 const float BATT_DIVIDER = 2.0;     // R4=R5=100k
+const unsigned long BEAM_GAP_MS = 5;   // beam counts as broken after this long without a burst; raise to 8-10 if you get false breaks
+
+// ---- Drill timing knobs (all in milliseconds) ----
+const unsigned long ARROW_MS     = 3000;   // drill 1: how long each arrow is shown
+const unsigned long COLOR_ON_MS  = 3000;   // drill 2: how long each colour is shown
+const unsigned long COLOR_OFF_MS = 1000;   // drill 2: blank pause between colours
+const unsigned long GO_MIN_MS    = 2000;   // drill 3: shortest random red -> green delay
+const unsigned long GO_MAX_MS    = 4000;   // drill 3: longest random red -> green delay
+const unsigned long GO_HOLD_MS   = 2000;   // drill 3: how long green stays before the next round
+// Drill 2 colours as 0xRRGGBB (same format px.Color() returns). Yellow: tune on real LEDs, they skew green.
+const uint32_t COLORS[4]      = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF};
+const char    *COLOR_NAMES[4] = {"red", "green", "yellow", "blue"};
 
 Adafruit_NeoPixel px(64, PIN_LED, NEO_GRB + NEO_KHZ800);
 const uint8_t MPU = 0x68;
@@ -105,7 +119,7 @@ int readTofMm() {
 #endif
 }
 
-// ponytail: polled at loop rate (~1 kHz); use MPU motion-detect on IMU_INT if short impacts get missed.
+// Read once per loop (rate not measured). If short impacts get missed, use the MPU6050 motion interrupt on PIN_IMU_INT instead.
 float readG() {
   Wire.beginTransmission(MPU);
   Wire.write(0x3B);
@@ -113,16 +127,28 @@ float readG() {
   Wire.requestFrom(MPU, (uint8_t)6);
   if (Wire.available() < 6) return -1;
   float a[3];
-  for (int i = 0; i < 3; i++) a[i] = (int16_t)(Wire.read() << 8 | Wire.read()) / 2048.0;  // ±16 g
+  for (int i = 0; i < 3; i++) {
+    uint8_t hi = Wire.read();   // high byte arrives first; read into names so the order is fixed
+    uint8_t lo = Wire.read();
+    a[i] = (int16_t)(hi << 8 | lo) / 2048.0;  // ±16 g
+  }
   return sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 }
 
 // Pod B sends bursts, so the receiver output flickers; only a gap longer than BEAM_GAP_MS counts as broken.
-const unsigned long BEAM_GAP_MS = 5;   // calibration knob: raise to 8-10 if you get false breaks
 unsigned long lastBeamSeen = 0;
 bool beamBroken() {
   if (digitalRead(PIN_BEAM) == LOW) lastBeamSeen = millis();   // LOW = receiver sees the beam
   return millis() - lastBeamSeen > BEAM_GAP_MS;
+}
+
+// Used before arming a beam cue: watch the receiver for up to BEAM_GAP_MS for one burst from Pod B.
+// Returns as soon as a burst is seen, so it waits the full time only when there is no beam.
+bool beamPresent() {
+  unsigned long t0 = millis();
+  while (millis() - t0 <= BEAM_GAP_MS)
+    if (digitalRead(PIN_BEAM) == LOW) return true;
+  return false;
 }
 
 int battMv() {
@@ -137,6 +163,13 @@ int battMv() {
 bool cueActive = false, useT = false, useI = false, useB = false;
 unsigned long cueStart = 0, cueTimeout = 0;
 String cueGlyph;
+
+// Stop a running cue without reporting a result (a drill or "clear" takes over the matrix).
+void cancelCue() {
+  if (!cueActive) return;
+  cueActive = false;
+  setIR(false);
+}
 
 void endCue(const char *event, unsigned long rt) {
   cueActive = false;
@@ -160,18 +193,9 @@ void endCue(const char *event, unsigned long rt) {
 //                     starts on red with a new random delay. Each GO is logged with its delay.
 // Every drill runs until you type p (or pause / 0). Typing another number switches drill.
 
-// Drill timing knobs (all in milliseconds)
-const unsigned long ARROW_MS     = 3000;   // drill 1: how long each arrow is shown
-const unsigned long COLOR_ON_MS  = 3000;   // drill 2: how long each colour is shown
-const unsigned long COLOR_OFF_MS = 1000;   // drill 2: blank pause between colours
-const unsigned long GO_MIN_MS    = 2000;   // drill 3: shortest random red -> green delay
-const unsigned long GO_MAX_MS    = 4000;   // drill 3: longest random red -> green delay
-const unsigned long GO_HOLD_MS   = 2000;   // drill 3: how long green stays before the next round
+// The drill timings and colours are in the calibration block at the top of this file.
 
 const char *ARROWS[4] = {"up", "right", "down", "left"};
-// Colours as 0xRRGGBB (same format px.Color() returns). Yellow: tune on real LEDs, they skew green.
-const uint32_t COLORS[4]      = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF};
-const char    *COLOR_NAMES[4] = {"red", "green", "yellow", "blue"};
 
 int drillMode = 0;                // 0 = paused, 1 / 2 / 3 = that drill is running
 int drillStep = 0;                // where we are inside the drill (which arrow / colour / red-or-green)
@@ -182,7 +206,7 @@ void startDrill(int m) {
   drillMode = m;
   drillStep = -1;                 // -1 so the first runDrill() call shows step 0
   drillNextAt = millis();         // show the first frame right away
-  cueActive = false;              // a drill takes over the matrix, cancel any cue
+  cancelCue();                    // a drill takes over the matrix, cancel any cue
   Serial.printf("{\"ok\":\"drill\",\"drill\":%d}\n", m);
 }
 
@@ -276,7 +300,7 @@ void handle(String line) {
   uint32_t c;
 
   if (cmd == "test") runTest();
-  else if (cmd == "clear") { cueActive = false; drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
+  else if (cmd == "clear") { cancelCue(); drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
   else if (cmd == "status")
     Serial.printf("{\"tof_mm\":%d,\"g\":%.2f,\"beam\":%d,\"batt_mv\":%d,\"ir\":%d}\n",
                   readTofMm(), readG(), beamBroken(), battMv(), irOn);
@@ -291,14 +315,18 @@ void handle(String line) {
   }
   else if (cmd == "cue") {
     if (n != 7 || !parseRGB(2, c)) { Serial.println("{\"err\":\"args\"}"); return; }
+    // Check everything in local variables first, so a rejected command cannot change a cue that is already running.
     String m = tok[5];
-    useT = m.indexOf('t') >= 0; useI = m.indexOf('i') >= 0; useB = m.indexOf('b') >= 0;
+    bool t = m.indexOf('t') >= 0, i = m.indexOf('i') >= 0, b = m.indexOf('b') >= 0;
     long to = tok[6].toInt();
-    if (!(useT || useI || useB) || to <= 0) { Serial.println("{\"err\":\"args\"}"); return; }
+    if (!(t || i || b) || to <= 0) { Serial.println("{\"err\":\"args\"}"); return; }
+    // No beam at the start (Pod B off or not aimed) would read as an instant break, so refuse to start.
+    if (b && !beamPresent()) { Serial.println("{\"err\":\"beam\"}"); return; }
     if (!drawGlyph(tok[1], c)) { Serial.println("{\"err\":\"glyph\"}"); return; }
+    useT = t; useI = i; useB = b;
     cueGlyph = tok[1];
     cueTimeout = to;
-    if (useB) setIR(true);
+    setIR(useB);     // sim stand-in LED: on for a beam cue, off otherwise
     lastBeamSeen = millis();   // start the gap window now; a stale timestamp would read as an instant break
     cueStart = millis();
     cueActive = true;

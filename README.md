@@ -2,7 +2,7 @@
 
 Two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane.
 
-**Status: ongoing project. Phase 1 of 5: simulation done, hardware not built yet.** Nothing physical exists yet, and no parts are ordered. Every number on this page is simulated or calculated, not measured. Last updated 2026-11-27.
+**Status: ongoing project. Phase 1 of 5: simulation done, hardware not built yet.** Nothing physical exists yet, and no parts are ordered. Every number on this page is simulated or calculated, not measured. Last updated 2026-11-30.
 
 ![Progress: phase 1 of 5 done. Simulate is done, Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
 
@@ -57,7 +57,9 @@ I coach soccer, and I want sprint times and reaction drills at practice without 
 
 <img src="docs/images/one-board-vs-two.png" width="420" alt="Drawing comparing one board keeping both times against two boards that would need to be synced">
 
-Every firmware change is run in the Wokwi simulator and checked against the expected serial output before it goes in.
+Each firmware version is run in the Wokwi simulator and checked against the expected serial output. The firmware changes made after commit 3dd7df8 have not been run there yet (see Evidence).
+
+The numbered requirements, the timing error budget, the power budget and which test checks what are in [docs/requirements.md](docs/requirements.md).
 
 ### Three problems caught from the datasheets
 
@@ -66,12 +68,12 @@ All three were found on paper, before buying parts. The margins are **calculated
 | Problem | Fix | Calculated margin |
 |---|---|---|
 | The light panel on 5 V wants a data signal of at least 3.5 V. The board only gives 3.3 V. | A 1N4007 diode drops the panel supply to about 4.1 V, which lowers the level it accepts to about 2.9 V. | Signal: 0.4 V above the 2.9 V threshold. Supply: 0.6 V above the panel's 3.5 V minimum. |
-| The infrared LED is rated for 100 mA. | Four 10 Ω resistors in series (40 Ω) set the current. | About 86 mA peak, 14 mA under the rating. About 22 mA average. |
+| The infrared LED is rated for 100 mA. | Four 10 Ω resistors in series (40 Ω) set the current. | On the 18650 cell (3.5 to 4.2 V): about 49 to 66 mA peak, at least 34 mA under the rating. About 12 to 17 mA average. (86 mA peak would need a 5 V supply.) |
 | Pod B draws so little current that a USB power bank would switch itself off. | One 18650 cell with a TP4056 charger board instead. | Not a number. Battery life is on the test list below. |
 
 ## Evidence
 
-**Simulated (Wokwi, 2026-11-27).** The exact `pod_a.ino` in this repo compiled, booted and passed all 8 serial tests. The times are when the simulator control was clicked. They are not human reaction times.
+**Simulated (Wokwi, 2026-11-27).** `pod_a.ino` as of commit 3dd7df8 compiled, booted and passed all 8 serial tests. The firmware has changed since (see [CHANGELOG.md](CHANGELOG.md)), so these 8 tests must be re-run on the current version before this result applies to it. The times are when the simulator control was clicked. They are not human reaction times.
 
 | # | Command | Then | Pod answered |
 |---|---|---|---|
@@ -86,7 +88,9 @@ All three were found on paper, before buying parts. The margins are **calculated
 
 In test 2 the dial was already down when the simulator read the command, so the time shows 0. The three drills were also run: `1` printed `{"event":"arrow","dir":"left"}`, `2` printed `{"event":"color","color":"red"}`, and `3` printed `{"event":"set"}` then `{"event":"go","delay_ms":3622}`.
 
-**Not compiled yet.** The hardware build of Pod A (`#define SIM 0`) and the Pod B sketch have not been compiled or run. The simulator can only run one board per project, so the beam between two pods is untested.
+**Not compiled yet.** The hardware build of Pod A (`#define SIM 0`) and the Pod B sketch have not been compiled or run. A GitHub Actions check ([.github/workflows/compile.yml](.github/workflows/compile.yml)) is set up to compile all three builds on each push. Until it shows a passing run, treat them as not compiled. The simulator can only run one board per project, so the beam between two pods is untested.
+
+**Logic model (Python).** [tests/test_beam_logic.py](tests/test_beam_logic.py) models the beam-gap rule and the beam check at the start of a cue. It is a copy of the firmware logic, not the firmware. In the model a break is detected 4.4 to 6.0 ms after the body enters the beam (simulated). Run it with `python -m unittest discover -s tests`.
 
 **Not yet measured.** Everything that needs real parts. This table is the test sheet for the real build. The result column stays empty until there is a real result to put in it.
 
@@ -98,7 +102,7 @@ In test 2 the dial was already down when the simulator read the command, so the 
 | Beam height | Try 0.9, 1.0 and 1.2 m. Pick the height where only the torso trips the beam | not tested yet |
 | Pod B battery | Lasts a full 2-hour session with charge left | not tested yet |
 | Drills on the lid | Arrows and colours readable from 10 m | not tested yet |
-| Panel supply voltage | Above 3.6 V at the panel (design value about 4.1 V) | not tested yet |
+| Panel supply voltage | Between 3.6 V and 4.7 V at the panel (design value about 4.1 V). Above 4.7 V the 3.3 V data signal is below the panel's threshold | not tested yet |
 | Infrared LED current | 10 to 25 mA average (0.4 to 1.0 V across the 40 Ω chain) | not tested yet |
 
 ## Commands
@@ -111,7 +115,7 @@ Type these in the Serial Monitor at 115200 baud. Each answer is one JSON line.
 | `2` | Colour drill: red, green, yellow, blue, each for 3 s with a 1 s blank between |
 | `3` | Sprint start: red ("set"), a random 2 to 4 s wait, then green ("go") |
 | `p` | Pause the drill |
-| `cue <glyph> r g b <t,i,b> <timeout_ms>` | Show a glyph, then time the first trigger: `t` hand sensor, `i` impact, `b` beam |
+| `cue <glyph> r g b <t,i,b> <timeout_ms>` | Show a glyph, then time the first trigger: `t` hand sensor, `i` impact, `b` beam. With `b`, the pod answers `{"err":"beam"}` and does not start if it sees no beam (added after the simulator run, not run yet) |
 | `show <glyph> r g b` | Show a glyph. Glyphs are `up`, `down`, `left`, `right` or a number from 0 to 99 |
 | `ir on`, `ir off` | Simulator only: turn the stand-in LED on or off |
 | `status` | Print the sensor readings |
@@ -180,7 +184,9 @@ Firmware still to write: touch to start, a sprint mode with distance and speed, 
 ```
 firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and library list
 firmware/pod_b/   Pod B beam sender sketch
-docs/             Build guide, build notes and the images on this page
+docs/             Requirements and budgets, build guide, build notes and the images on this page
+tests/            Python model of the beam logic (standard library only)
+.github/          Compile check for both sketches
 CHANGELOG.md      What changed and when
 ```
 
