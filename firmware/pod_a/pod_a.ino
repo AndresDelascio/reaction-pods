@@ -127,7 +127,11 @@ float readG() {
   Wire.requestFrom(MPU, (uint8_t)6);
   if (Wire.available() < 6) return -1;
   float a[3];
-  for (int i = 0; i < 3; i++) a[i] = (int16_t)(Wire.read() << 8 | Wire.read()) / 2048.0;  // ±16 g
+  for (int i = 0; i < 3; i++) {
+    uint8_t hi = Wire.read();   // high byte arrives first; read into names so the order is fixed
+    uint8_t lo = Wire.read();
+    a[i] = (int16_t)(hi << 8 | lo) / 2048.0;  // ±16 g
+  }
   return sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 }
 
