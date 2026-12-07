@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="'Segoe UI', Helvetica, Arial, sans-serif" fill="#1e242c">
+<rect width="900" height="420" fill="#f3f5ee"/>
+<text x="70" y="32" font-size="19" font-weight="bold">Beam-break detection delay, Python model of the 5 ms gap rule (simulated, not measured)</text>
+<text x="70" y="54" font-size="14" fill="#69727c">500 trials, body enters at a random phase of Pod B's 600 µs on / 600 µs off bursts. Model time step 20 µs (assumed).</text>
+<rect x="199.0" y="337.6" width="30.0" height="12.4" fill="#69727c"/>
+<rect x="231.0" y="333.5" width="30.0" height="16.5" fill="#69727c"/>
+<rect x="263.0" y="308.7" width="30.0" height="41.3" fill="#69727c"/>
+<rect x="295.0" y="279.8" width="30.0" height="70.2" fill="#69727c"/>
+<rect x="327.0" y="288.1" width="30.0" height="61.9" fill="#69727c"/>
+<rect x="359.0" y="242.7" width="30.0" height="107.3" fill="#69727c"/>
+<rect x="391.0" y="151.9" width="30.0" height="198.1" fill="#69727c"/>
+<rect x="423.0" y="201.4" width="30.0" height="148.6" fill="#69727c"/>
+<rect x="455.0" y="164.3" width="30.0" height="185.7" fill="#69727c"/>
+<rect x="487.0" y="106.5" width="30.0" height="243.5" fill="#69727c"/>
+<rect x="519.0" y="176.7" width="30.0" height="173.3" fill="#69727c"/>
+<rect x="551.0" y="156.0" width="30.0" height="194.0" fill="#69727c"/>
+<rect x="583.0" y="156.0" width="30.0" height="194.0" fill="#69727c"/>
+<rect x="615.0" y="217.9" width="30.0" height="132.1" fill="#69727c"/>
+<rect x="647.0" y="226.2" width="30.0" height="123.8" fill="#69727c"/>
+<rect x="679.0" y="189.1" width="30.0" height="160.9" fill="#69727c"/>
+<line x1="220.4" y1="70" x2="220.4" y2="350" stroke="#18b057" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="224.4" y="84" font-size="14" fill="#18b057">min 4.47 ms</text>
+<line x1="509.1" y1="70" x2="509.1" y2="350" stroke="#c4372c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="513.1" y="84" font-size="14" fill="#c4372c">mean 5.37 ms</text>
+<line x1="709.7" y1="70" x2="709.7" y2="350" stroke="#18b057" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="713.7" y="84" font-size="14" fill="#18b057">max 6.00 ms</text>
+<line x1="70" y1="350" x2="870" y2="350" stroke="#1e242c"/>
+<text x="62" y="354.0" font-size="13" text-anchor="end">0</text>
+<text x="62" y="271.5" font-size="13" text-anchor="end">20</text>
+<text x="62" y="188.9" font-size="13" text-anchor="end">40</text>
+<text x="62" y="106.4" font-size="13" text-anchor="end">60</text>
+<text x="70.0" y="370" font-size="13" text-anchor="middle">4.0</text>
+<text x="230.0" y="370" font-size="13" text-anchor="middle">4.5</text>
+<text x="390.0" y="370" font-size="13" text-anchor="middle">5.0</text>
+<text x="550.0" y="370" font-size="13" text-anchor="middle">5.5</text>
+<text x="710.0" y="370" font-size="13" text-anchor="middle">6.0</text>
+<text x="870.0" y="370" font-size="13" text-anchor="middle">6.5</text>
+<text x="470.0" y="402" font-size="14" text-anchor="middle">time from body entering the beam to the break being reported (ms)</text>
+<text x="20" y="210.0" font-size="14" text-anchor="middle" transform="rotate(-90 20 210.0)">trials per 0.1 ms</text>
+</svg>
