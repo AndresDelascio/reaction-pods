@@ -1,6 +1,6 @@
 // Reaction Pods: Pod A firmware v0 (lights + clock), ESP32-C3 SuperMini
 // SIM 1 = Wokwi (pot stands in for VL53L0X, slide switch for IR receiver, no battery)
-// SIM 0 = real hardware (Pololu VL53L0X lib, battery divider on GPIO0, 3.4 V cutoff)
+// SIM 0 = real hardware (Pololu VL53L0X lib; battery divider on GPIO0 and 3.4 V cutoff only if BATT_MONITOR)
 // Serial commands (115200, newline-terminated):
 //   test | show <glyph> r g b | cue <glyph> r g b <t|i|b combo> <timeout_ms>
 //   ir on|off | status | clear        glyph = up/down/left/right or 0-99
@@ -29,6 +29,8 @@ const int TOF_TRIGGER_MM = 300;     // hand closer than this = hit
 const float IMPACT_G = SIM ? 2.0 : 3.5;  // |a| above this = hit (Wokwi sliders cap at ±2 g)
 const int BATT_CUTOFF_MV = 3400;    // DW01 cuts at ~2.4 V, too low for matrix/regulator
 const float BATT_DIVIDER = 2.0;     // R4=R5=100k
+const bool BATT_MONITOR = false;    // true only if the GPIO0 divider is fitted. The first build runs Pod A from a
+                                    // USB power bank with no divider, and a floating GPIO0 could trigger the sleep.
 const unsigned long BEAM_GAP_MS = 5;   // beam counts as broken after this long without a burst; raise to 8-10 if you get false breaks
 
 // ---- Drill timing knobs (all in milliseconds) ----
@@ -130,7 +132,7 @@ float readG() {
   for (int i = 0; i < 3; i++) {
     uint8_t hi = Wire.read();   // high byte arrives first; read into names so the order is fixed
     uint8_t lo = Wire.read();
-    a[i] = (int16_t)(hi << 8 | lo) / 2048.0;  // ±16 g
+    a[i] = (int16_t)(hi << 8 | lo) / 2048.0;  // ±16 g range (AFS_SEL=3): 2048 LSB per g (MPU6050 datasheet)
   }
   return sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 }
@@ -377,7 +379,7 @@ void loop() {
   while (Serial.available()) {
     char ch = Serial.read();
     if (ch == '\n' || ch == '\r') { if (buf.length()) handle(buf); buf = ""; }
-    else if (buf.length() < 64) buf += ch;
+    else if (buf.length() < 64) buf += ch;   // characters past 64 are dropped, so a longer line is truncated
   }
 
   runDrill();   // advances drill 1 / 2 / 3 when one is running
@@ -392,7 +394,7 @@ void loop() {
 
 #if !SIM
   static unsigned long lastBatt = 0;
-  if (millis() - lastBatt > 10000) {
+  if (BATT_MONITOR && millis() - lastBatt > 10000) {
     lastBatt = millis();
     int mv = battMv();
     if (mv > 1000 && mv < BATT_CUTOFF_MV) {  // >1 V guard: no cell / USB-only reads ~0

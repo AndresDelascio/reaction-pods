@@ -13,7 +13,7 @@
     <text x="60" y="62" font-size="30" font-weight="bold">Where the project is</text>
   </g>
   <g font-family="'Segoe UI', Helvetica, Arial, sans-serif">
-    <text x="60" y="92" font-size="17" fill="#69727c">Phase 1 of 5 · updated 2026-11-27</text>
+    <text x="60" y="92" font-size="17" fill="#69727c">Phase 1 of 5</text>
 
     <!-- track: solid where done, dashed where still to do -->
     <line x1="140" y1="180" x2="370" y2="180" stroke="#1e242c" stroke-width="4" stroke-linecap="round"/>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07: battery-monitor default, constant check, docs layout
+
+Project state: simulation only. The firmware change below has not been compiled or run in Wokwi.
+
+- **Compile check:** the GitHub Actions runs of 2026-11-30 passed for all three builds. The ESP32 core (4.0.0) and library versions (Adafruit NeoPixel 1.15.6, VL53L0X 1.3.1) are now pinned to the ones those runs installed.
+- **Pod A firmware, battery:** the low-battery sleep only runs if `BATT_MONITOR` is set to true. The first build runs Pod A from a USB power bank with no divider on GPIO0, and a floating pin could have put the pod to sleep. Comments added for the motion sensor scale and the 64-character input limit. No tuned values changed.
+- **Tests:** a second test fails if `BEAM_GAP_MS` or `BURST_US` in the Python model drift from the sketches.
+- **Docs:** histogram of the beam-break delay from the Python model (simulated) and the script that draws it. Test sheet for the real build, loop-rate assumptions and the known differences from the 2026-11-27 PDFs added to the requirements page. Wiring, drawings and build steps moved from the README to `docs/hardware.md`.
+- **Images:** two build-notes pages cropped to the drawing, and the Wokwi circuit screenshot reduced in size. Stale date removed from the progress strip.
+
 ## 2026-11-30: fixes from a code read, not run yet
 
 Project state: simulation only. The firmware changes below have not been compiled or run in Wokwi. The 8 serial tests passed on commit 3dd7df8 and must be re-run on this version.

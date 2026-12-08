@@ -2,6 +2,8 @@
 
 This page lists what the pods must do, how much timing error I expect, how much current they draw, and which test checks each requirement. Nothing is built yet, so no number here is measured.
 
+The two PDFs in this folder were added on 2026-11-27, before the 2026-11-30 corrections. Where they differ from this page or the firmware, this page and the firmware are right. Known differences in the build guide: it gives 60 to 86 mA peak for the infrared LED (corrected: 49 to 66 mA on the 18650 cell, computed below); its matrix supply check has no upper limit (now 3.6 to 4.7 V, R8); and its firmware step says to paste in a beam patch, which is no longer needed because `pod_a.ino` already contains it.
+
 Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the Python model), **computed** (worked out from other numbers, shown below), **datasheet** (from a part's datasheet), **assumed** (my estimate, to be checked).
 
 ## Requirements
@@ -25,7 +27,7 @@ Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the
 | Term | Size | Label | Where it comes from |
 |---|---|---|---|
 | `millis()` steps | ±1 ms | computed | Start and stop are both read in whole milliseconds. |
-| Beam-gap detection delay | 4.4 to 6.0 ms, mean 5.3 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py)). After removing the 5.3 ms mean, about ±0.9 ms is left. |
+| Beam-gap detection delay | 4.4 to 6.0 ms, mean 5.3 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py), plot below). After removing the 5.3 ms mean, about ±0.9 ms is left. This holds only if the real loop is much faster than 1 ms (see the assumptions below). |
 | Light panel update | 0 to about 2 ms | computed | 64 LEDs × 24 bits × 1.25 µs = 1.9 ms to send one frame at 800 kHz (datasheet). The firmware reads the start time after the frame is sent, so most of this should not show up. I keep it as an upper bound until I check it. |
 | Video reference, 240 fps | ±2.1 ms per frame read | computed | 1 / 240 s = 4.2 ms per frame. Each run needs two reads (green, break). |
 | Video reference, 120 fps | ±4.2 ms per frame read | computed | 1 / 120 s = 8.3 ms per frame. |
@@ -38,7 +40,16 @@ Worst case, terms added straight (computed):
 
 What 5 ms means on the field (computed): at 8 m/s (assumed, a fast sprint) the player covers 8 × 0.005 = 0.04 m, so about 4 cm. 1 ms is about 0.8 cm.
 
-Not in the budget yet: the loop rate of Pod A (not measured) and the receiver's own response time. The model assumes the loop checks the beam every 20 µs (assumed).
+![Histogram of the beam-break detection delay from the Python model: all 500 trials fall between about 4.5 and 6.0 ms](images/beam-gap-delay.svg)
+
+*Python model of the firmware gap rule, simulated, not measured. Redraw with `python tests/plot_gap_delay.py`.*
+
+### Assumptions that could move the answer
+
+- **Pod A loop period (not measured).** The model checks the beam every 20 µs (assumed). The real `loop()` also reads serial input, the motion sensor over I2C and runs the drill timer, so it is slower. A slower loop can add up to one loop period to the detection delay. To measure: count `loop()` calls over 1 s on the real board.
+- **Pod B burst timing (not measured).** `pod_b.ino` adds an LED write and a `millis()` call after each gap, so the real gap is slightly longer than 600 µs.
+- **Receiver burst and gap limits (not checked).** A 600 µs burst is about 23 cycles of 38 kHz. It has not yet been checked against the TSOP38238 datasheet limits for minimum burst length and gap.
+- **Receiver response time** is not in the budget yet.
 
 ## Power budget
 
@@ -83,13 +94,28 @@ Each lit colour channel adds about 20 mA × 40 / 255 = 3.1 mA at `BRIGHTNESS` 40
 - Whole panel one colour in drill 2: about +200 mA.
 - Whole panel white, worst case: about +600 mA. This matches the 0.6 A note next to `BRIGHTNESS` in the firmware.
 
+## Test sheet
+
+The test sheet for the real build. None of these has been run, so there is no result column yet.
+
+| Test | Pass when |
+|---|---|
+| Beam range | No missed breaks in 20 passes at 2 m, then 3 m, then wider |
+| Facility lights | No false breaks in 5 minutes with nobody in the lane |
+| Timing against video | 20 runs. Pod time matches the frame count from green to beam at 240 fps, within about ±10 ms after removing the fixed 5 ms |
+| Beam height | Try 0.9, 1.0 and 1.2 m. Pick the height where only the torso trips the beam |
+| Pod B battery | Lasts a full 2-hour session with charge left |
+| Drills on the lid | Arrows and colours readable from 10 m |
+| Panel supply voltage | Between 3.6 V and 4.7 V at the panel (design value about 4.1 V). Above 4.7 V the 3.3 V data signal is below the panel's threshold |
+| Infrared LED current | 10 to 25 mA average (0.4 to 1.0 V across the 40 Ω chain) |
+
 ## Trace table
 
 | Req | Test | Evidence today |
 |---|---|---|
 | R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commit 3dd7df8. Not yet tested on hardware. |
 | R2 | "Timing against video" (20 runs at 240 fps) | Budget above (computed). Not yet tested on hardware. |
-| R3 | Host test `test_one_missed_burst_is_not_a_break`, `test_break_detected_4_to_6_ms_after_body_enters`; "Facility lights" | Host model passes. It models the firmware logic, it is not the firmware. Not yet tested on hardware. |
+| R3 | Host test `test_one_missed_burst_is_not_a_break`, `test_break_detected_4_to_6_ms_after_body_enters`; "Facility lights" | Host model passes. It models the firmware logic, it is not the firmware. CI checks that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches (`tests/test_firmware_constants.py`); the logic itself is still copied by hand. Not yet tested on hardware. |
 | R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. The firmware change has not been run in Wokwi yet. Not yet tested on hardware. |
 | R5 | "Beam range" | Not yet tested on hardware. |
 | R6 | "Facility lights" | Not yet tested on hardware. |
@@ -101,6 +127,6 @@ Each lit colour channel adds about 20 mA × 40 / 255 = 3.1 mA at `BRIGHTNESS` 40
 
 ## Open checks for the real build
 
-- **Battery reading on Pod A.** The firmware reads the battery on GPIO0 through a 100 k / 100 k divider and sleeps below 3.4 V. Pod A runs from a USB power bank and the wiring table has no divider. If GPIO0 is left unconnected it floats, and a reading that lands between 1.0 V and 3.4 V (after the ×2) puts Pod A into deep sleep 10 s after boot. First check on the bench: run `status` with SIM 0 and look at `batt_mv`.
+- **Battery reading on Pod A.** The low-battery sleep is off in the first build (`BATT_MONITOR = false` in `pod_a.ino`), because Pod A runs from a USB power bank and the wiring table has no divider. With the sleep on and GPIO0 unconnected, a floating reading between 1.0 V and 3.4 V (after the ×2) would put Pod A into deep sleep 10 s after boot. `status` still prints `batt_mv`, which reads a floating pin until a divider is fitted. Set `BATT_MONITOR` to true only with the 100 k / 100 k divider in place.
 - **Power bank auto-off.** Many power banks switch off below a minimum current. Pod A draws about 60 to 90 mA with the panel dark (computed), which may be close to that limit. Check with the panel blank for 5 minutes.
 - **Blocking waits.** The drills use timers, but two places still wait with `delay()`: 200 ms after each cue result, and about 4.8 s during `test` (7 × 600 ms + 600 ms). Commands typed during these waits are held until the wait ends. This does not change a measured time.

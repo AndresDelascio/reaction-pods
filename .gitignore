@@ -18,3 +18,5 @@ desktop.ini
 
 # Python cache from the host test
 __pycache__/
+*.pyc
+.pytest_cache/

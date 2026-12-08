@@ -4,9 +4,28 @@ Two small battery-powered pods that time a soccer player's sprint and run reacti
 
 **Status: ongoing project. Phase 1 of 5: simulation done, hardware not built yet.** Nothing physical exists yet, and no parts are ordered. Every number on this page is simulated or calculated, not measured. Last updated 2026-11-30.
 
-![Progress: phase 1 of 5 done. Simulate is done, Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
+**Result so far**
 
-<img src="docs/images/sim-three-drills.gif" width="326" alt="Wokwi simulation of Pod A running the three drills: arrows, colour call, and red then green">
+- **Design:** 2 pods, one clock. Start (green light) and stop (beam break) are both timed by Pod A, so the pods never need clock sync. Worst-case timing error is about 8.1 ms against a ±10 ms target when checked with 240 fps video (computed, [error budget](docs/requirements.md#timing-error-budget-r2)).
+- **Caught on paper, before buying parts:** a 3.3 V data signal below the light panel's 3.5 V input threshold, the infrared LED's 100 mA rating, and a power bank that would switch itself off at Pod B's low current draw. Fixes and margins below (computed).
+- **Checked so far:** 8 serial tests and 3 drills passed in the Wokwi simulator, on an earlier version of the sketch (commit 3dd7df8). GitHub Actions compiles all three firmware builds and runs a Python model of the beam logic. Nothing has run on real hardware.
+
+Start with: [Requirements and budgets](docs/requirements.md) · [Pod A firmware](firmware/pod_a/pod_a.ino) · [Beam logic model](tests/test_beam_logic.py) · [Test sheet for the real build](docs/requirements.md#test-sheet) · [Wiring and build](docs/hardware.md)
+
+```mermaid
+flowchart LR
+  subgraph PB["Pod B: beam sender"]
+    B1["ESP32-C3<br/>38 kHz bursts, 600 µs on / 600 µs off"] --> B2["GPIO3 → 1 kΩ → PN2222"] --> B3["TSAL6200 IR LED<br/>4 × 10 Ω in series"]
+  end
+  subgraph PA["Pod A: lights and clock"]
+    A4["8×8 WS2812B panel on GPIO10<br/>green = start"] -- "start time" --> A3["millis() clock<br/>on the same board"]
+    A1["TSOP38238 receiver on GPIO4"] --> A2["Gap rule: no burst<br/>for more than 5 ms = break"] -- "stop time" --> A3
+    A3 --> A5["USB serial, 115200 baud<br/>one JSON line per event"]
+  end
+  B3 -. "IR beam across the lane: the only link between the pods, no clock sync" .-> A1
+```
+
+<img src="docs/images/sim-three-drills.gif" width="326" alt="Wokwi simulation of the Pod A firmware cycling through the arrow, colour and red-then-green drills on the 8×8 light panel">
 
 *Screen recording of the Wokwi simulator, not real hardware. The simulator ran at about 65% of real time, so the timing on screen is slower than the real pod will be.*
 
@@ -15,7 +34,7 @@ Two small battery-powered pods that time a soccer player's sprint and run reacti
 The Pod A firmware runs in a free browser simulator. No account or install.
 
 1. Open the simulator project: <https://wokwi.com/projects/479083922616713217>
-2. Open [firmware/pod_a/pod_a.ino](firmware/pod_a/pod_a.ino) on this page, press **Copy raw file**, then in the simulator click the **sketch.ino** tab, select everything and paste. (The hosted project holds an earlier copy of the sketch; this step runs the exact version from this repo.)
+2. Open [firmware/pod_a/pod_a.ino](firmware/pod_a/pod_a.ino) on this page, press **Copy raw file**, then in the simulator click the **sketch.ino** tab, select everything and paste. (The hosted project holds an earlier copy of the sketch; this step runs the exact version from this repo. To try the earlier version, skip this step.)
 3. Press the green **Play** button. Wait for `{"ok":"boot","fw":"pod-v0"}` in the black box at the bottom.
 4. Click in the input line under that box, type `1` and press **Enter**. The light panel shows arrows. Type `2` for colours, `3` for the sprint start, `p` to pause.
 5. For a timed run, type `cue up 0 255 0 b 30000` and press **Enter**. Then click the small **slide switch** at the bottom right (it stands in for the beam). The pod prints the time from green light to beam break.
@@ -33,15 +52,23 @@ I coach soccer, and I want sprint times and reaction drills at practice without 
 
 ## How it works
 
-![Drawing of the sprint lane: Pod A and Pod B face each other across the lane with the infrared beam between them](docs/images/sprint-gate-lane.png)
+![Top view of the sprint lane: Pod A and Pod B face each other across the lane at the finish, 10 m from the start line, with the infrared beam between them](docs/images/sprint-gate-lane.png)
+
+*Top view, a drawing of the plan, not a photo. The pods face each other across the lane at the finish. The coach measures the 10 m from the start line to the beam once.*
 
 - **Pod A** has the 8×8 light panel, the infrared receiver and the clock.
 - **Pod B** only sends the infrared beam. It has no light panel and no clock.
 - The player starts when Pod A turns green. The clock stops when the player's body breaks the beam. Both moments are timed by the same board.
 
-![Drawing of the pods on the field with the coach measuring the sprint distance](docs/images/on-the-field.png)
+### Three problems caught from the datasheets
 
-*These are drawings of the plan, not photos.*
+All three were found on paper, before buying parts. The margins are **calculated**, not measured.
+
+| Problem | Fix | Calculated margin |
+|---|---|---|
+| The light panel on 5 V wants a data signal of at least 3.5 V. The board only gives 3.3 V. | A 1N4007 diode drops the panel supply to about 4.1 V, which lowers the level it accepts to about 2.9 V. | Signal: 0.4 V above the 2.9 V threshold. Supply: 0.6 V above the panel's 3.5 V minimum. |
+| The infrared LED is rated for 100 mA. | Four 10 Ω resistors in series (40 Ω) set the current. | On the 18650 cell (3.5 to 4.2 V): about 49 to 66 mA peak, at least 34 mA under the rating. About 12 to 17 mA average. (86 mA peak would need a 5 V supply.) [Working](docs/requirements.md#pod-b-r7-r9). |
+| Pod B draws so little current that a USB power bank would switch itself off. | One 18650 cell with a TP4056 charger board instead. | Not a number. Battery life is on the [test sheet](docs/requirements.md#test-sheet). |
 
 ## Design
 
@@ -55,25 +82,18 @@ I coach soccer, and I want sprint times and reaction drills at practice without 
 | One sketch for simulator and hardware | `#define SIM 1` swaps the real sensors for simulator stand-ins. The logic being tested is the same code that will run on the board. |
 | Pins and tuning values in one block | Everything to adjust on the real build sits at the top of each sketch. |
 
-<img src="docs/images/one-board-vs-two.png" width="420" alt="Drawing comparing one board keeping both times against two boards that would need to be synced">
+<img src="docs/images/one-board-vs-two.png" width="640" alt="Diagram: in Wokwi one ESP32 holds the parts of both pods; in the real build Pod A and Pod B each have their own ESP32 and the only link between them is light">
 
-Each firmware version is run in the Wokwi simulator and checked against the expected serial output. The firmware changes made after commit 3dd7df8 have not been run there yet (see Evidence).
+*Wokwi runs one microcontroller per project, so the simulator puts both pods' parts on one ESP32. The real build splits them across two boards. The beam between the two boards is untested.*
 
 The numbered requirements, the timing error budget, the power budget and which test checks what are in [docs/requirements.md](docs/requirements.md).
-
-### Three problems caught from the datasheets
-
-All three were found on paper, before buying parts. The margins are **calculated**, not measured.
-
-| Problem | Fix | Calculated margin |
-|---|---|---|
-| The light panel on 5 V wants a data signal of at least 3.5 V. The board only gives 3.3 V. | A 1N4007 diode drops the panel supply to about 4.1 V, which lowers the level it accepts to about 2.9 V. | Signal: 0.4 V above the 2.9 V threshold. Supply: 0.6 V above the panel's 3.5 V minimum. |
-| The infrared LED is rated for 100 mA. | Four 10 Ω resistors in series (40 Ω) set the current. | On the 18650 cell (3.5 to 4.2 V): about 49 to 66 mA peak, at least 34 mA under the rating. About 12 to 17 mA average. (86 mA peak would need a 5 V supply.) |
-| Pod B draws so little current that a USB power bank would switch itself off. | One 18650 cell with a TP4056 charger board instead. | Not a number. Battery life is on the test list below. |
 
 ## Evidence
 
 **Simulated (Wokwi, 2026-11-27).** `pod_a.ino` as of commit 3dd7df8 compiled, booted and passed all 8 serial tests. The firmware has changed since (see [CHANGELOG.md](CHANGELOG.md)), so these 8 tests must be re-run on the current version before this result applies to it. The times are when the simulator control was clicked. They are not human reaction times.
+
+<details>
+<summary>The 8 simulator tests and what the pod answered</summary>
 
 | # | Command | Then | Pod answered |
 |---|---|---|---|
@@ -88,26 +108,22 @@ All three were found on paper, before buying parts. The margins are **calculated
 
 In test 2 the dial was already down when the simulator read the command, so the time shows 0. The three drills were also run: `1` printed `{"event":"arrow","dir":"left"}`, `2` printed `{"event":"color","color":"red"}`, and `3` printed `{"event":"set"}` then `{"event":"go","delay_ms":3622}`.
 
-**Not compiled yet.** The hardware build of Pod A (`#define SIM 0`) and the Pod B sketch have not been compiled or run. A GitHub Actions check ([.github/workflows/compile.yml](.github/workflows/compile.yml)) is set up to compile all three builds on each push. Until it shows a passing run, treat them as not compiled. The simulator can only run one board per project, so the beam between two pods is untested.
+</details>
 
-**Logic model (Python).** [tests/test_beam_logic.py](tests/test_beam_logic.py) models the beam-gap rule and the beam check at the start of a cue. It is a copy of the firmware logic, not the firmware. In the model a break is detected 4.4 to 6.0 ms after the body enters the beam (simulated). Run it with `python -m unittest discover -s tests`.
+**Compiled, not run on a board.** GitHub Actions ([.github/workflows/compile.yml](.github/workflows/compile.yml)) compiles Pod A (simulator build `SIM=1` and hardware build `SIM=0`) and Pod B, and runs the Python tests, on every push. The runs of 2026-11-30 passed ([Actions](https://github.com/AndresDelascio/reaction-pods/actions)), with ESP32 Arduino core 4.0.0. Compiling does not prove the code works: the hardware build and Pod B have never run on a board, and the simulator can only run one board per project, so the beam between two pods is untested.
 
-**Not yet measured.** Everything that needs real parts. This table is the test sheet for the real build. The result column stays empty until there is a real result to put in it.
+**Logic model (Python).** [tests/test_beam_logic.py](tests/test_beam_logic.py) models the beam-gap rule and the beam check at the start of a cue. It is a copy of the firmware logic, not the firmware. A second test checks in CI that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches; the logic itself is still copied by hand. In the model a break is detected 4.4 to 6.0 ms after the body enters the beam (simulated). Run it with `python -m unittest discover -s tests`.
 
-| Test | Pass when | Result |
-|---|---|---|
-| Beam range | No missed breaks in 20 passes at 2 m, then 3 m, then wider | not tested yet |
-| Facility lights | No false breaks in 5 minutes with nobody in the lane | not tested yet |
-| Timing against video | 20 runs. Pod time matches the frame count from green to beam at 240 fps, within about ±10 ms after removing the fixed 5 ms | not tested yet |
-| Beam height | Try 0.9, 1.0 and 1.2 m. Pick the height where only the torso trips the beam | not tested yet |
-| Pod B battery | Lasts a full 2-hour session with charge left | not tested yet |
-| Drills on the lid | Arrows and colours readable from 10 m | not tested yet |
-| Panel supply voltage | Between 3.6 V and 4.7 V at the panel (design value about 4.1 V). Above 4.7 V the 3.3 V data signal is below the panel's threshold | not tested yet |
-| Infrared LED current | 10 to 25 mA average (0.4 to 1.0 V across the 40 Ω chain) | not tested yet |
+![Histogram of the beam-break detection delay from the Python model: all 500 trials fall between 4.47 and 6.00 ms (simulated)](docs/images/beam-gap-delay.svg)
+
+**Not yet measured.** Everything that needs real parts. The [test sheet for the real build](docs/requirements.md#test-sheet) lists 8 tests with pass criteria. None has been run.
 
 ## Commands
 
 Type these in the Serial Monitor at 115200 baud. Each answer is one JSON line.
+
+<details>
+<summary>All serial commands</summary>
 
 | Command | What it does |
 |---|---|
@@ -122,60 +138,23 @@ Type these in the Serial Monitor at 115200 baud. Each answer is one JSON line.
 | `test` | Run the light panel test |
 | `clear` | Turn the panel off |
 
+</details>
+
 Today the beam-timed sprint is the `cue ... b` command. Drill 3 shows red then green but does not time the run yet. A sprint mode that does both is on the roadmap.
 
 ## Circuit
 
-![Labelled screenshot of the Pod A circuit in the Wokwi simulator](docs/images/wokwi-circuit-labelled.png)
+![Labelled screenshot of the Pod A circuit in the Wokwi simulator: a dial stands in for the hand sensor and a slide switch for the beam receiver](docs/images/wokwi-circuit-labelled.png)
 
 *Simulator circuit. A dial stands in for the hand sensor and a slide switch stands in for the beam receiver.*
 
-**Pod A (lights and clock) on the real build**
-
-| Part | Pin | Note |
-|---|---|---|
-| Light panel data in | GPIO10 | Through a 330 Ω resistor |
-| Light panel power | 5 V pin | Through a 1N4007 diode, with a 470 µF or larger capacitor across the panel |
-| Infrared receiver output | GPIO4 | Receiver powered from 3.3 V, never 5 V |
-| Touch pad (TTP223) | GPIO5 | Planned. The firmware does not read it yet, and the simulator uses this pin for the motion sensor |
-
-**Pod B (beam sender)**
-
-| Part | Pin | Note |
-|---|---|---|
-| Transistor (PN2222) base | GPIO3 | Through a 1 kΩ resistor |
-| Infrared LED (TSAL6200) | 5 V pin to transistor | In series with four 10 Ω resistors |
-| Power | 5 V pin | 18650 cell → TP4056 → slide switch |
-
-<img src="docs/images/breadboard-pod-a.png" width="48%" alt="Drawing of the Pod A breadboard layout"> <img src="docs/images/breadboard-pod-b.png" width="48%" alt="Drawing of the Pod B breadboard layout">
-
-<img src="docs/images/inside-pod-shell.png" width="420" alt="Drawing of the parts packed inside the Pod Shell">
-
-*Drawings of the planned breadboards and case, not photos. The Pod Shell is a 115 × 90 × 55 mm ABS box with a clear lid.*
-
-## Build it (planned)
-
-These steps are written but not carried out yet. The full guides are in [docs/](docs/):
-
-- [Build guide (PDF)](docs/reaction-pods-v1-build-guide.pdf): parts list, wiring and bench tests
-- [Build notes (PDF)](docs/reaction-pods-build-notes.pdf): the reasoning and the calculations
-
-Parts cost is an estimate: about $244 to $366 CAD with tax for both pods.
-
-1. Install **Arduino IDE 2**. In **Boards Manager** install **esp32 by Espressif**.
-2. In **Library Manager** install **Adafruit NeoPixel** and **VL53L0X by Pololu**.
-3. Pick the board **ESP32C3 Dev Module** and set **USB CDC On Boot** to **Enabled**.
-4. Pod A: open `firmware/pod_a/pod_a.ino`, change `#define SIM 1` to `#define SIM 0`, and upload. Lines with `"err":"imu"` and `"err":"tof"` are expected, because those two sensors are not part of the first build.
-5. Pod B: open `firmware/pod_b/pod_b.ino` and upload. Never plug USB into Pod B with its power switch on.
-6. Bench test: with the pods facing each other, `status` should show `"beam":0` when clear and `"beam":1` when blocked.
+The real-build wiring tables for both pods, the planned breadboard and case drawings, and the build steps are in [docs/hardware.md](docs/hardware.md).
 
 ## Roadmap
 
-- [x] Phase 1: firmware and circuit in the simulator
-- [ ] Phase 2: order parts
-- [ ] Phase 3: breadboard both pods and bench-test the beam
-- [ ] Phase 4: drill and pack the two Pod Shells
-- [ ] Phase 5: field test against 240 fps video
+![Progress: phase 1 of 5 done. Simulate is done, Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
+
+Next is Phase 2, ordering parts. Phase 5 checks the pod times against 240 fps video.
 
 Firmware still to write: touch to start, a sprint mode with distance and speed, and Pod B's beam in the same codebase. A later version adds two more triggers that already work in the simulator: a hand swipe (VL53L0X) and a ball strike (MPU6050).
 
@@ -184,8 +163,8 @@ Firmware still to write: touch to start, a sprint mode with distance and speed, 
 ```
 firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and library list
 firmware/pod_b/   Pod B beam sender sketch
-docs/             Requirements and budgets, build guide, build notes and the images on this page
-tests/            Python model of the beam logic (standard library only)
+docs/             Requirements and budgets, wiring and build steps, build guide and build notes (PDFs, 2026-11-27), images
+tests/            Python model of the beam logic, firmware constant check, and the plot script (standard library only)
 .github/          Compile check for both sketches
 CHANGELOG.md      What changed and when
 ```
