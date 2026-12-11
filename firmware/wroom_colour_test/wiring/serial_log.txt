@@ -1,0 +1,4 @@
+﻿{"event":"color","color":"yellow"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"red"}
+
