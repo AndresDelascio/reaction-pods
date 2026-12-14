@@ -2,13 +2,14 @@
 
 Two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane.
 
-**Status: ongoing project. Phase 1 of 5: simulation done, hardware not built yet.** Nothing physical exists yet, and no parts are ordered. Every number on this page is simulated or calculated, not measured. Last updated 2026-11-30.
+**Status: ongoing project. Phase 1 of 5 (simulation) is done. First hardware test on 2026-12-11: the light panel runs the colour and arrow drills on a spare dev board. The two pods are not built yet.** That desk test is the only real-hardware result. Every timing number on this page is simulated or calculated, not measured. Last updated 2026-12-14.
 
 **Result so far**
 
 - **Design:** 2 pods, one clock. Start (green light) and stop (beam break) are both timed by Pod A, so the pods never need clock sync. Worst-case timing error is about 8.1 ms against a ±10 ms target when checked with 240 fps video (computed, [error budget](docs/requirements.md#timing-error-budget-r2)).
 - **Caught on paper, before buying parts:** a 3.3 V data signal below the light panel's 3.5 V input threshold, the infrared LED's 100 mA rating, and a power bank that would switch itself off at Pod B's low current draw. Fixes and margins below (computed).
-- **Checked so far:** 8 serial tests and 3 drills passed in the Wokwi simulator, on an earlier version of the sketch (commit 3dd7df8). GitHub Actions compiles all three firmware builds and runs a Python model of the beam logic. Nothing has run on real hardware.
+- **Checked so far:** 8 serial tests and 3 drills passed in the Wokwi simulator, on an earlier version of the sketch (commit 3dd7df8). GitHub Actions compiles all three firmware builds and runs a Python model of the beam logic.
+- **First hardware (2026-12-11):** one 8×8 WS2812B panel ran the colour drill and the arrow drill on an ESP32-WROOM-32 dev board from USB power (seen by eye, serial logs saved). It tests the lights only: no beam, no sensors, no timing, and not the ESP32-C3 the pods will use. Details under [Evidence](#evidence).
 
 Start with: [Requirements and budgets](docs/requirements.md) · [Pod A firmware](firmware/pod_a/pod_a.ino) · [Beam logic model](tests/test_beam_logic.py) · [Test sheet for the real build](docs/requirements.md#test-sheet) · [Wiring and build](docs/hardware.md)
 
@@ -28,6 +29,10 @@ flowchart LR
 <img src="docs/images/sim-three-drills.gif" width="326" alt="Wokwi simulation of the Pod A firmware cycling through the arrow, colour and red-then-green drills on the 8×8 light panel">
 
 *Screen recording of the Wokwi simulator, not real hardware. The simulator ran at about 65% of real time, so the timing on screen is slower than the real pod will be.*
+
+<img src="docs/images/desk-test-panel-green.jpg" width="326" alt="Photo of the desk test: an ESP32-WROOM-32 dev board on a breadboard, wired to an 8×8 LED panel that is lit green">
+
+*Real hardware, 2026-12-11: the 8×8 panel showing green in the colour drill, driven by an ESP32-WROOM-32 dev board. A frame from my phone video of the desk test.*
 
 ## Try it (no hardware needed)
 
@@ -110,13 +115,20 @@ In test 2 the dial was already down when the simulator read the command, so the 
 
 </details>
 
+**Run on real hardware (desk test, 2026-12-11).** One 8×8 WS2812B panel on an ESP32-WROOM-32 dev board, powered from USB. Three wires: VIN to the panel's 5 V, GND to GND, and GPIO13 straight to the panel's data input. Brightness 40 of 255.
+
+- [firmware/wroom_colour_test](firmware/wroom_colour_test/wroom_colour_test.ino): red, green, yellow and blue, 3 s on and 1 s off, the same colours and timing as drill 2 in `pod_a.ino`. I watched the panel, and the [serial log](firmware/wroom_colour_test/wiring/serial_log.txt) shows the colour events.
+- [firmware/wroom_arrow_test](firmware/wroom_arrow_test/wroom_arrow_test.ino): up, right, down and left arrows, 3 s each. The arrows drew correctly with the rows mapped in a snake pattern (`"serpentine":1` in the [serial log](firmware/wroom_arrow_test/serial_log.txt)), so `SERPENTINE` in `pod_a.ino` has to be set to true for this panel.
+
+What this does not show: these are two short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check. The sketches were compiled and uploaded with arduino-cli on my PC and are not part of the GitHub Actions check. The wiring pictures I worked from are in [firmware/wroom_colour_test/wiring](firmware/wroom_colour_test/wiring).
+
 **Compiled, not run on a board.** GitHub Actions ([.github/workflows/compile.yml](.github/workflows/compile.yml)) compiles Pod A (simulator build `SIM=1` and hardware build `SIM=0`) and Pod B, and runs the Python tests, on every push. The runs of 2026-11-30 passed ([Actions](https://github.com/AndresDelascio/reaction-pods/actions)), with ESP32 Arduino core 4.0.0. Compiling does not prove the code works: the hardware build and Pod B have never run on a board, and the simulator can only run one board per project, so the beam between two pods is untested.
 
 **Logic model (Python).** [tests/test_beam_logic.py](tests/test_beam_logic.py) models the beam-gap rule and the beam check at the start of a cue. It is a copy of the firmware logic, not the firmware. A second test checks in CI that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches; the logic itself is still copied by hand. In the model a break is detected 4.4 to 6.0 ms after the body enters the beam (simulated). Run it with `python -m unittest discover -s tests`.
 
 ![Histogram of the beam-break detection delay from the Python model: all 500 trials fall between 4.47 and 6.00 ms (simulated)](docs/images/beam-gap-delay.svg)
 
-**Not yet measured.** Everything that needs real parts. The [test sheet for the real build](docs/requirements.md#test-sheet) lists 8 tests with pass criteria. None has been run.
+**Not yet measured.** Everything else that needs real parts. The [test sheet for the real build](docs/requirements.md#test-sheet) lists 8 tests with pass criteria. None has been run.
 
 ## Commands
 
@@ -154,7 +166,7 @@ The real-build wiring tables for both pods, the planned breadboard and case draw
 
 ![Progress: phase 1 of 5 done. Simulate is done, Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
 
-Next is Phase 2, ordering parts. Phase 5 checks the pod times against 240 fps video.
+The desk test of the light panel (2026-12-11) used a spare dev board and sits outside the five phases. Next is Phase 2, the parts for the two pods. Phase 5 checks the pod times against 240 fps video.
 
 Firmware still to write: touch to start, a sprint mode with distance and speed, and Pod B's beam in the same codebase. A later version adds two more triggers that already work in the simulator: a hand swipe (VL53L0X) and a ball strike (MPU6050).
 
@@ -163,6 +175,7 @@ Firmware still to write: touch to start, a sprint mode with distance and speed, 
 ```
 firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and library list
 firmware/pod_b/   Pod B beam sender sketch
+firmware/wroom_colour_test/, firmware/wroom_arrow_test/   Desk-test sketches for the light panel on an ESP32-WROOM-32, with serial logs and wiring pictures
 docs/             Requirements and budgets, wiring and build steps, build guide and build notes (PDFs, 2026-11-27), images
 tests/            Python model of the beam logic, firmware constant check, and the plot script (standard library only)
 .github/          Compile check for both sketches

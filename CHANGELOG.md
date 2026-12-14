@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14: first hardware test added to the README
+
+Project state: simulation, plus one desk test of the light panel on real hardware. The two pods are not built.
+
+- **Hardware test (2026-12-11):** an 8×8 WS2812B panel ran the colour drill and the arrow drill on an ESP32-WROOM-32 dev board from USB power. Seen by eye, serial logs saved. Lights only: no beam, no sensors, no timing.
+- **Firmware:** two test sketches, `firmware/wroom_colour_test/` and `firmware/wroom_arrow_test/`, with their serial logs and wiring pictures. The arrow test showed that this panel's rows run in a snake pattern. Compiled with arduino-cli on my PC; not in the GitHub Actions check.
+- **Docs:** README status, results, evidence and roadmap updated, with a photo of the lit panel. No pod firmware and no tuned values changed.
+
 ## 2026-12-07: battery-monitor default, constant check, docs layout
 
 Project state: simulation only. The firmware change below has not been compiled or run in Wokwi.
