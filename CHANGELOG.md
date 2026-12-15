@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14 (later): README leads with the real panel, arrow mapping corrected
+
+Project state: unchanged. Simulation, plus one desk test of the light panel. The two pods are not built.
+
+- **Correction:** the entry below says the arrow test showed this panel's rows run in a snake pattern. My phone video of the desk test shows the arrows mirrored across the diagonal (the sketch's up, right, down, left appear as left, down, right, up), so the panel most likely snakes column by column. A column mapping is written but not committed or re-tested. Only comments in `wroom_arrow_test.ino` changed; no logic and no tuned values.
+- **Images:** short loops of the real panel (red to green, and the arrow drill), a still of the colour drill and an animation of the planned sprint gate, all cut from my phone video and edit. Timing error budget chart (computed). Progress strip now marks the desk test.
+- **Docs:** README reordered: real panel first, a status table by basis (real, simulated, computed, compiled, not built), then design, error budget, evidence and limits. System diagram moved to `docs/hardware.md` as a top-down chart, with a desk-test section.
+
 ## 2026-12-14: first hardware test added to the README
 
 Project state: simulation, plus one desk test of the light panel on real hardware. The two pods are not built.

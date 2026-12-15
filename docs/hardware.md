@@ -1,6 +1,26 @@
 # Hardware: wiring and planned build
 
-Nothing on this page is built yet. The drawings are plans, not photos. Back to the [README](../README.md).
+The two pods on this page are not built yet. The drawings are plans, not photos. The only hardware run so far is the light-panel desk test at the end of this page. Back to the [README](../README.md).
+
+## System at a glance
+
+![Top view of the sprint lane: Pod A and Pod B face each other across the lane at the finish, 10 m from the start line, with the infrared beam between them](images/sprint-gate-lane.png)
+
+*Top view, a drawing of the plan, not a photo. The pods face each other across the lane at the finish. The coach measures the 10 m from the start line to the beam once.*
+
+```mermaid
+flowchart TB
+  subgraph PB["Pod B: beam sender"]
+    B1["ESP32-C3<br/>38 kHz bursts, 600 µs on / 600 µs off"] --> B2["GPIO3 → 1 kΩ → PN2222<br/>TSAL6200 IR LED, 4 × 10 Ω"]
+  end
+  subgraph PA["Pod A: lights and clock"]
+    A1["TSOP38238 receiver, GPIO4"] --> A2["Gap rule: no burst for<br/>more than 5 ms = break"]
+    A4["8×8 WS2812B panel, GPIO10<br/>green = start"] --> A3["One millis() clock"]
+    A2 -- "stop time" --> A3
+    A3 --> A5["USB serial, 115200 baud<br/>one JSON line per event"]
+  end
+  B2 -. "IR beam across the lane:<br/>the only link, no clock sync" .-> A1
+```
 
 ## Wiring
 
@@ -57,3 +77,11 @@ Toolchain the CI build uses (compiles only, never run on a board): ESP32 Arduino
 4. Pod A: open `firmware/pod_a/pod_a.ino`, change `#define SIM 1` to `#define SIM 0`, and upload. Lines with `"err":"imu"` and `"err":"tof"` are expected, because those two sensors are not part of the first build. Leave `BATT_MONITOR` false: Pod A runs from a power bank with no battery divider.
 5. Pod B: open `firmware/pod_b/pod_b.ino` and upload. Never plug USB into Pod B with its power switch on.
 6. Bench test: with the pods facing each other, `status` should show `"beam":0` when clear and `"beam":1` when blocked.
+
+## Desk test of the light panel (built, 2026-12-11)
+
+![Photo of the desk test: an ESP32-WROOM-32 dev board on a breadboard, wired to an 8×8 LED panel that is lit green](images/desk-test-panel-green.jpg)
+
+*Real hardware: the 8×8 panel showing green in the colour drill, driven by a spare ESP32-WROOM-32 dev board from USB power. A frame from my phone video.*
+
+Three wires: VIN to the panel's 5 V, GND to GND, and GPIO13 straight to the panel's data input, with no level shifter. Brightness 40 of 255. This is not the planned pod wiring above: a different board and a different data pin. The step-by-step wiring pictures are in [firmware/wroom_colour_test/wiring](../firmware/wroom_colour_test/wiring), and the results are in the README under [Evidence](../README.md#evidence).
