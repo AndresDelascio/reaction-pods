@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="'Segoe UI', Helvetica, Arial, sans-serif" fill="#1e242c" role="img" aria-labelledby="t d">
+<title id="t">Timing error budget, worst case (computed, not measured)</title>
+<desc id="d">Pod side 1 + 0.9 + 2 = 3.9 ms. With 240 fps video 3.9 + 2 x 2.1 = 8.1 ms, inside the 10 ms target. With 120 fps video 3.9 + 2 x 4.2 = 12.3 ms, outside it. Numbers from docs/requirements.md.</desc>
+<rect width="960" height="400" fill="#f3f5ee"/>
+<text x="40" y="36" font-size="20" font-weight="bold">Timing error budget, worst case (computed, not measured)</text>
+<text x="40" y="60" font-size="14" fill="#69727c">Terms added straight. Target R2: pod time within ±10 ms of the video time. Numbers from docs/requirements.md.</text>
+
+<!-- scale: x = 250 + 42 px per ms -->
+<g stroke="#dde5d6" stroke-width="1">
+  <line x1="250" y1="85" x2="250" y2="300"/><line x1="334" y1="85" x2="334" y2="300"/><line x1="418" y1="85" x2="418" y2="300"/>
+  <line x1="502" y1="85" x2="502" y2="300"/><line x1="586" y1="85" x2="586" y2="300"/><line x1="754" y1="85" x2="754" y2="300"/>
+  <line x1="838" y1="85" x2="838" y2="300"/>
+</g>
+<g font-size="13" fill="#69727c" text-anchor="middle">
+  <text x="250" y="318">0</text><text x="334" y="318">2</text><text x="418" y="318">4</text><text x="502" y="318">6</text>
+  <text x="586" y="318">8</text><text x="670" y="318">10</text><text x="754" y="318">12</text><text x="838" y="318">14 ms</text>
+</g>
+
+<g font-size="15" text-anchor="end">
+  <text x="236" y="125">Pod side</text>
+  <text x="236" y="191">With 240 fps video</text>
+  <text x="236" y="257">With 120 fps video</text>
+</g>
+
+<!-- pod terms: millis() 1 ms = 42 px, beam-gap residual 0.9 ms = 37.8 px, panel update 2 ms = 84 px -->
+<g id="pod">
+  <rect x="250" y="102" width="42" height="34" fill="#1e242c"/>
+  <rect x="292" y="102" width="37.8" height="34" fill="#69727c"/>
+  <rect x="329.8" y="102" width="84" height="34" fill="#b9c0c6"/>
+</g>
+<use href="#pod" y="66"/>
+<use href="#pod" y="132"/>
+<!-- video reads: 2 x 2.1 = 4.2 ms = 176.4 px; 2 x 4.2 = 8.4 ms = 352.8 px -->
+<rect x="413.8" y="168" width="176.4" height="34" fill="#d49a1f"/>
+<rect x="413.8" y="234" width="352.8" height="34" fill="#d49a1f"/>
+
+<g font-size="15" font-weight="bold">
+  <text x="422" y="125">3.9 ms</text>
+  <text x="598" y="191">8.1 ms</text>
+  <text x="940" y="191" text-anchor="end" fill="#18b057">inside</text>
+  <text x="775" y="257">12.3 ms</text>
+  <text x="940" y="257" text-anchor="end" fill="#c4372c">outside</text>
+</g>
+
+<!-- 10 ms target -->
+<line x1="670" y1="85" x2="670" y2="300" stroke="#c4372c" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="676" y="96" font-size="13" font-weight="bold" fill="#c4372c">10 ms target (R2)</text>
+
+<!-- legend -->
+<g font-size="13">
+  <rect x="40" y="340" width="14" height="14" fill="#1e242c"/><text x="60" y="352">millis() steps, ±1 ms</text>
+  <rect x="215" y="340" width="14" height="14" fill="#69727c"/><text x="235" y="352">beam-gap delay left after removing its mean, ±0.9 ms (simulated)</text>
+  <rect x="640" y="340" width="14" height="14" fill="#b9c0c6"/><text x="660" y="352">light panel update, up to 2 ms</text>
+  <rect x="40" y="366" width="14" height="14" fill="#d49a1f"/><text x="60" y="378">video frame reads, two per run: ±2.1 ms each at 240 fps, ±4.2 ms each at 120 fps. 120 fps can only compare the average over 20 runs.</text>
+</g>
+</svg>
