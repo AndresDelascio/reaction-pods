@@ -122,6 +122,16 @@ In test 2 the dial was already down when the simulator read the command, so the 
 
 What this does not show: these are two short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check. The sketches were compiled and uploaded with arduino-cli on my PC and are not part of the GitHub Actions check. The wiring pictures I worked from are in [firmware/wroom_colour_test/wiring](firmware/wroom_colour_test/wiring).
 
+**Six drill programs on the BOOT button (run on the board 2026-12-20).** [firmware/wroom_button_modes](firmware/wroom_button_modes/wroom_button_modes.ino) runs on the same wiring. Each press of the dev board's BOOT button (GPIO0) moves to the next program, and the panel shows the program number in magenta for 1 s. Every cue is random and never the same as the one before it.
+
+| Program | Cues | Change every |
+|---|---|---|
+| 1, 2 | Red, green, yellow, blue, orange | 3 s, 1.5 s |
+| 3, 4 | Up, right, down, left arrows | 3 s, 1.5 s |
+| 5, 6 | The five colours and the numbers 1 to 3, mixed (the player checks their shoulder and calls out what they see) | 3 s, 1.5 s |
+
+The EN button resets the board, which starts again at program 1. On the board, program 1 logged green, yellow, red, yellow over 12 s (one change every 3 s, no repeats), and I checked by hand that BOOT steps through the programs. Orange (`0xFF4000`) was not checked by eye.
+
 **Compiled, not run on a board.** GitHub Actions ([.github/workflows/compile.yml](.github/workflows/compile.yml)) compiles Pod A (simulator build `SIM=1` and hardware build `SIM=0`) and Pod B, and runs the Python tests, on every push. The runs of 2026-11-30 passed ([Actions](https://github.com/AndresDelascio/reaction-pods/actions)), with ESP32 Arduino core 4.0.0. Compiling does not prove the code works: the hardware build and Pod B have never run on a board, and the simulator can only run one board per project, so the beam between two pods is untested.
 
 **Logic model (Python).** [tests/test_beam_logic.py](tests/test_beam_logic.py) models the beam-gap rule and the beam check at the start of a cue. It is a copy of the firmware logic, not the firmware. A second test checks in CI that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches; the logic itself is still copied by hand. In the model a break is detected 4.4 to 6.0 ms after the body enters the beam (simulated). Run it with `python -m unittest discover -s tests`.
@@ -176,6 +186,7 @@ Firmware still to write: touch to start, a sprint mode with distance and speed, 
 firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and library list
 firmware/pod_b/   Pod B beam sender sketch
 firmware/wroom_colour_test/, firmware/wroom_arrow_test/   Desk-test sketches for the light panel on an ESP32-WROOM-32, with serial logs and wiring pictures
+firmware/wroom_button_modes/   Six random drill programs on the same panel, switched with the BOOT button
 docs/             Requirements and budgets, wiring and build steps, build guide and build notes (PDFs, 2026-11-27), images
 tests/            Python model of the beam logic, firmware constant check, and the plot script (standard library only)
 .github/          Compile check for both sketches
