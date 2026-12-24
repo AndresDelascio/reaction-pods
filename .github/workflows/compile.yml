@@ -1,5 +1,6 @@
-# Compiles both sketches for the board named in the README (ESP32C3 Dev Module, USB CDC On Boot
-# enabled) and runs the host test of the beam logic. Compiling does not prove the firmware works.
+# Compiles the two pod sketches for the board named in the README (ESP32C3 Dev Module, USB CDC On Boot
+# enabled) and the desk-test sketches (firmware/wroom_*) for the ESP32-WROOM-32 DevKit, and runs the
+# Python tests. Compiling does not prove the firmware works.
 name: compile
 
 on: [push, pull_request]
@@ -12,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Host test of the beam logic (Python standard library only)
+      - name: Host tests of the beam logic, constants and panel maps (Python standard library only)
         run: python3 -m unittest discover -s tests
 
       - uses: arduino/setup-arduino-cli@v2
@@ -32,3 +33,7 @@ jobs:
 
       - name: Pod B
         run: arduino-cli compile --fqbn "$FQBN" firmware/pod_b
+
+      # The shell runs with -e, so the first sketch that fails to compile fails the step.
+      - name: Desk-test sketches (ESP32-WROOM-32)
+        run: for s in firmware/wroom_*; do arduino-cli compile --fqbn esp32:esp32:esp32 "$s"; done

@@ -113,20 +113,20 @@ The test sheet for the real build. None of these has been run, so there is no re
 
 | Req | Test | Evidence today |
 |---|---|---|
-| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commit 3dd7df8. Not yet tested on hardware. |
+| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commits 3dd7df8 and 7666cc0. Not yet tested on hardware. |
 | R2 | "Timing against video" (20 runs at 240 fps) | Budget above (computed). Not yet tested on hardware. |
 | R3 | Host test `test_one_missed_burst_is_not_a_break`, `test_break_detected_4_to_6_ms_after_body_enters`; "Facility lights" | Host model passes. It models the firmware logic, it is not the firmware. CI checks that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches (`tests/test_firmware_constants.py`); the logic itself is still copied by hand. Not yet tested on hardware. |
-| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. The firmware change has not been run in Wokwi yet. Not yet tested on hardware. |
+| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. Simulated: passed in Wokwi on commit 7666cc0. Not yet tested on hardware. |
 | R5 | "Beam range" | Not yet tested on hardware. |
 | R6 | "Facility lights" | Not yet tested on hardware. |
 | R7 | "Pod B battery" | Budget above (computed, about 50 h). Not yet tested on hardware. |
 | R8 | "Panel supply voltage" | Design value about 4.1 V (computed). Not yet tested on hardware. |
 | R9 | "Infrared LED current" | 49 to 66 mA peak (computed). Not yet tested on hardware. |
 | R10 | "Drills on the lid" | Not yet tested on hardware. |
-| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commit 3dd7df8. Must be re-run after the firmware changes made since. |
+| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commits 3dd7df8 and 7666cc0. |
 
 ## Open checks for the real build
 
 - **Battery reading on Pod A.** The low-battery sleep is off in the first build (`BATT_MONITOR = false` in `pod_a.ino`), because Pod A runs from a USB power bank and the wiring table has no divider. With the sleep on and GPIO0 unconnected, a floating reading between 1.0 V and 3.4 V (after the ×2) would put Pod A into deep sleep 10 s after boot. `status` still prints `batt_mv`, which reads a floating pin until a divider is fitted. Set `BATT_MONITOR` to true only with the 100 k / 100 k divider in place.
 - **Power bank auto-off.** Many power banks switch off below a minimum current. Pod A draws about 60 to 90 mA with the panel dark (computed), which may be close to that limit. Check with the panel blank for 5 minutes.
-- **Blocking waits.** The drills use timers, but two places still wait with `delay()`: 200 ms after each cue result, and about 4.8 s during `test` (7 × 600 ms + 600 ms). Commands typed during these waits are held until the wait ends. This does not change a measured time.
+- **Blocking waits.** The drills use timers, but two places still wait with `delay()`: 200 ms after each cue result, and about 4.8 s during `test` (7 × 600 ms + 600 ms). Commands typed during these waits are held until the wait ends. `test` stops a running cue before it starts (changed 2026-12-24, checked in Wokwi), so the wait cannot end up in a timed run.

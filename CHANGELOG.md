@@ -1,6 +1,25 @@
 # Changelog
 
-## 2026-12-14 (later): README leads with the real panel, arrow mapping corrected
+## 2026-12-24: cue fixes, column mapping in the arrow test, README up to date
+
+Project state: simulation, plus desk tests of the light panel. The two pods are not built. The Pod A changes were run in Wokwi. Nothing in this entry has been run on hardware. No tuned values and no timing numbers changed.
+
+- **Pod A firmware:** `test` and pause (`p`) now stop a running cue. Before, the cue kept running, so it could report a result after a pause, or a false beam break after the roughly 4.8 s that `test` blocks (computed). Found by reading the code.
+- **Simulator check:** on this version, all 8 serial tests and the three drills passed in Wokwi. Also passed: a beam cue is refused when the beam is already blocked (the 2026-11-30 change, not run until now), and `test` and `p` stop a running cue with no late result. Log: `firmware/pod_a/wokwi_log_2026-12-24.txt`.
+- **Arrow test sketch:** `wroom_arrow_test.ino` now has the column mapping written on 2026-12-14. The arrow direction has not been re-tested on the panel. `serial_log.txt` is from the 2026-12-11 run, before this change. The comment in `wroom_button_modes.ino` that called the mapping checked is corrected.
+- **Tests:** two new checks fail if the arrow shapes or the column mapping differ between sketches. All 8 Python tests pass.
+- **Compile check:** GitHub Actions now also compiles the desk-test sketches (`firmware/wroom_*`).
+- **Docs:** README status, evidence and test descriptions brought up to date, with steps to run the button drills.
+- **Docs, earlier the same day:** the first paragraph now says this is a design and the two pods are not built yet. The status table says the colour drill ran correctly and the arrow drill drew mirrored. The hidden video placeholder comment is gone.
+
+## 2026-12-20: six drill programs on the BOOT button
+
+Project state: unchanged. Lights only, no timing measured.
+
+- **Firmware:** new sketch `firmware/wroom_button_modes/` for the desk-test board and panel. Six random programs (colours, arrows, colours mixed with the numbers 1 to 3, each at 3 s and 1.5 s), switched with the BOOT button. It uses the column mapping.
+- **Hardware test:** uploaded and run on the ESP32-WROOM-32 board. Program 1 logged green, yellow, red, yellow on serial over 12 s, and BOOT stepping was checked by hand. Not checked: orange by eye, and the arrow direction.
+
+## 2026-12-14 (later): README leads with the real panel, arrow mirroring diagnosed
 
 Project state: unchanged. Simulation, plus one desk test of the light panel. The two pods are not built.
 
