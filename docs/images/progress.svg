@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="t d">
   <title id="t">Reaction Pods progress: phase 1 of 5 done</title>
-  <desc id="d">Five phases: 1 Simulate (done), 2 Parts (next), 3 Breadboard, 4 Pod Shells, 5 Field test. The serial tests in phase 1 passed on an earlier version of the firmware. Desk tests of the light panel on a spare dev board ran on 2026-12-11 and 2026-12-20, outside the five phases. The pods are not built and no timing is measured.</desc>
+  <desc id="d">Five phases: 1 Simulate (done), 2 Parts (next), 3 Breadboard, 4 Pod Shells, 5 Field test. The serial tests in phase 1 were last run on 2026-12-24. Desk tests of the light panel on a spare dev board ran on 2026-12-11 and 2026-12-20, outside the five phases. The pods are not built and no timing is measured.</desc>
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="#dde5d6" stroke-width="1.5"/>
@@ -61,7 +61,7 @@
       <g font-size="15" fill="#69727c">
         <text x="140" y="270">8 of 8 serial tests</text>
         <text x="140" y="290">passed in Wokwi</text>
-        <text x="140" y="310">(earlier version)</text>
+        <text x="140" y="310">(last run Dec 24)</text>
         <text x="370" y="270">not ordered yet</text>
         <text x="370" y="290">about $244–366 CAD (estimate)</text>
         <text x="600" y="270">wire both pods,</text>

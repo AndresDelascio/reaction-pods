@@ -1,0 +1,63 @@
+Pod A firmware (commit 7666cc0) in the Wokwi simulator, 2026-12-24. Not hardware.
+Lines starting with > are the commands typed. Lines starting with # are notes.
+rt_ms is when the simulator control was moved. It is not a player's time.
+
+{"ok":"boot","fw":"pod-v0"}
+> show 123 0 0 0
+{"err":"glyph"}
+> status
+{"tof_mm":2000,"g":1.00,"beam":0,"batt_mv":4000,"ir":0}
+> ir on
+{"ok":"ir","ir":1}
+
+# pause during a 2 s cue: no result or timeout line follows
+> cue up 0 255 0 b 2000
+{"ok":"cue","glyph":"up"}
+> p
+{"ok":"pause"}
+
+# test during a 2 s cue: no result or timeout line follows
+> cue up 0 255 0 b 2000
+{"ok":"cue","glyph":"up"}
+> test
+{"ok":"test"}
+
+# slide switch moved to "blocked" during the cue
+> cue up 0 255 0 b 30000
+{"ok":"cue","glyph":"up"}
+{"event":"beam","glyph":"up","rt_ms":102}
+
+# same cue with the switch still on "blocked": refused
+> cue up 0 255 0 b 30000
+{"err":"beam"}
+
+# switch back to "clear", nothing touched
+> cue up 0 255 0 tib 2000
+{"ok":"cue","glyph":"up"}
+{"event":"timeout","glyph":"up","rt_ms":2000}
+
+# dial turned all the way down
+> cue left 255 0 0 t 30000
+{"ok":"cue","glyph":"left"}
+{"event":"tof","glyph":"left","rt_ms":1791}
+
+# MPU6050 acceleration X set to 2 g
+> cue 7 0 0 255 i 30000
+{"ok":"cue","glyph":"7"}
+{"event":"impact","glyph":"7","rt_ms":358}
+
+> 1
+{"ok":"drill","drill":1}
+{"event":"arrow","dir":"right"}
+{"event":"arrow","dir":"left"}
+{"event":"arrow","dir":"up"}
+> 2
+{"ok":"drill","drill":2}
+{"event":"color","color":"red"}
+> 3
+{"ok":"drill","drill":3}
+{"event":"set"}
+{"event":"go","delay_ms":2763}
+{"event":"set"}
+{"event":"go","delay_ms":2658}
+{"event":"set"}

@@ -13,7 +13,7 @@ A design for two small battery-powered pods that time a soccer player's sprint a
 | Basis | Result |
 |---|---|
 | **Run on real hardware** | One 8×8 WS2812B panel ran the colour drill correctly on an ESP32-WROOM-32 dev board (2026-12-11, seen by eye, serial logs saved). The arrow drill ran too, but drew its arrows mirrored; the fix is in the code but not re-tested yet. Six random drill programs, switched with the board's BOOT button, ran on 2026-12-20 (program 1 logged on serial for 12 s, button checked by hand). |
-| **Simulated** | Pod A firmware passed 8 serial tests and 3 drills in the Wokwi simulator, on an earlier version of the sketch (commit 3dd7df8). A Python model of the beam logic detects a break 4.4 to 6.0 ms after the body enters the beam. |
+| **Simulated** | Pod A firmware passed 8 serial tests and 3 drills in the Wokwi simulator, re-run on the current version on 2026-12-24. A Python model of the beam logic detects a break 4.4 to 6.0 ms after the body enters the beam. |
 | **Computed** | Worst-case timing error about 8.1 ms against a ±10 ms target when checked with 240 fps video. Three part-rating problems caught from the datasheets before buying parts. |
 | **Compiled** | GitHub Actions compiles Pod A (simulator and hardware builds), Pod B and the desk-test sketches, and runs the Python tests, on every push. |
 | **Not built, not measured** | The two pods, the infrared beam and every timing number. No time on this page is measured. |
@@ -105,13 +105,13 @@ On the board, program 1 logged green, yellow, red, yellow on serial over 12 s (o
 
 What the desk tests do not show: these are three short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check.
 
-### Simulated (Wokwi, 2026-11-27)
+### Simulated (Wokwi, 2026-11-27 and 2026-12-24)
 
 <img src="docs/images/sim-three-drills.gif" width="326" alt="Wokwi simulation of the Pod A firmware cycling through the arrow, colour and red-then-green drills on the 8×8 light panel">
 
 *Screen recording of the Wokwi simulator, not real hardware. The simulator ran at about 65% of real time, so the timing on screen is slower than the real pod will be.*
 
-`pod_a.ino` as of commit 3dd7df8 compiled, booted and passed all 8 serial tests. The firmware has changed since (see [CHANGELOG.md](CHANGELOG.md)), so these 8 tests must be re-run on the current version before this result applies to it. The times are when the simulator control was clicked. They are not human reaction times.
+`pod_a.ino` passed all 8 serial tests on 2026-11-27 (commit 3dd7df8) and again on 2026-12-24 (commit 7666cc0, after the cue fixes in [CHANGELOG.md](CHANGELOG.md)). The second run also checked that a beam cue is refused when the beam is already blocked, and that `p` and `test` stop a running cue: [serial log](firmware/pod_a/wokwi_log_2026-12-24.txt). The times in the table are from the first run. They are when the simulator control was clicked. They are not human reaction times.
 
 <details>
 <summary>The 8 simulator tests and what the pod answered</summary>
@@ -152,16 +152,16 @@ From [docs/requirements.md](docs/requirements.md#assumptions-that-could-move-the
 - **Pod A loop period, not measured.** The model checks the beam every 20 µs (assumed). The real loop also reads serial input and the sensors, so it is slower, and a slower loop adds up to one loop period to the detection delay.
 - **Receiver limits, not checked.** The 600 µs burst (about 23 cycles of 38 kHz) has not been checked against the TSOP38238 datasheet limits for burst length and gap. The receiver's response time is not in the budget yet.
 - **Pod B burst timing, not measured.** The real gap is slightly longer than 600 µs.
-- **The model is a hand copy** of the firmware logic, and the Wokwi result is for an earlier commit.
+- **The model is a hand copy** of the firmware logic.
 - **Panel mapping.** The column mapping for the desk-test panel is not re-tested, and `pod_a.ino` does not have it yet.
 
 ## Roadmap
 
-![Progress: phase 1 of 5 done, plus desk tests of the light panel on 2026-12-11 and 2026-12-20. Simulate is done (serial tests passed on an earlier version), Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
+![Progress: phase 1 of 5 done, plus desk tests of the light panel on 2026-12-11 and 2026-12-20. Simulate is done (serial tests last run 2026-12-24), Parts is next, then Breadboard, Pod Shells and Field test.](docs/images/progress.svg)
 
 The desk tests of the light panel sit outside the five phases. Next is Phase 2, the parts for the two pods.
 
-Firmware still to write: the column mapping in `pod_a.ino`, touch to start, a sprint mode with distance and speed, and Pod B's beam in the same codebase. A later version adds two more triggers that passed in the simulator on the earlier version: a hand swipe (VL53L0X) and a ball strike (MPU6050).
+Firmware still to write: the column mapping in `pod_a.ino`, touch to start, a sprint mode with distance and speed, and Pod B's beam in the same codebase. A later version adds two more triggers that passed in the simulator: a hand swipe (VL53L0X) and a ball strike (MPU6050).
 
 ## Run it yourself
 
@@ -208,12 +208,12 @@ Example from the simulator on 2026-11-27. The 703 ms is only when the switch was
 | `1` | Arrow drill: a new random arrow every 3 s, never the same one twice in a row |
 | `2` | Colour drill: red, green, yellow, blue, each for 3 s with a 1 s blank between |
 | `3` | Sprint start: red ("set"), a random 2 to 4 s wait, then green ("go") |
-| `p` | Pause: stop the drill and any running cue (cue part added 2026-12-24, not run yet) |
-| `cue <glyph> r g b <t,i,b> <timeout_ms>` | Show a glyph, then time the first trigger: `t` hand sensor, `i` impact, `b` beam. With `b`, the pod answers `{"err":"beam"}` and does not start if it sees no beam (added after the simulator run, not run yet) |
+| `p` | Pause: stop the drill and any running cue |
+| `cue <glyph> r g b <t,i,b> <timeout_ms>` | Show a glyph, then time the first trigger: `t` hand sensor, `i` impact, `b` beam. With `b`, the pod answers `{"err":"beam"}` and does not start if it sees no beam |
 | `show <glyph> r g b` | Show a glyph. Glyphs are `up`, `down`, `left`, `right` or a number from 0 to 99 |
 | `ir on`, `ir off` | Simulator only: turn the stand-in LED on or off |
 | `status` | Print the sensor readings |
-| `test` | Stop any drill or cue (added 2026-12-24, not run yet), then run the light panel test |
+| `test` | Stop any drill or cue, then run the light panel test |
 | `clear` | Turn the panel off |
 
 Today the beam-timed sprint is the `cue ... b` command. Drill 3 shows red then green but does not time the run yet. A sprint mode that does both is on the roadmap.
