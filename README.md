@@ -1,6 +1,6 @@
 # Reaction Pods
 
-Two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane. A personal project by Andres Delascio, Mechanical Engineering Graduate.
+A design for two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane. The pods are not built yet; so far one light panel has run on a dev board. A personal project by Andres Delascio, Mechanical Engineering Graduate.
 
 <p align="center">
   <img src="docs/images/desk-test-red-green.webp" width="360" alt="Real hardware at real speed: an 8×8 LED panel wired to an ESP32-WROOM-32 dev board on a breadboard switches from red to dark to green">
@@ -8,11 +8,11 @@ Two small battery-powered pods that time a soccer player's sprint and run reacti
 
 *Real hardware, real speed: my colour drill switching the 8×8 light panel from red to green on a spare ESP32-WROOM-32 dev board. Lights only: no beam, no sensor, no timing. From my phone video of the desk test.*
 
-**Where it stands (last updated 2026-12-14).** Ongoing project, phase 1 of 5 (simulation) done, plus a desk test of the light panel. The two pods are not built.
+**Where it stands (last updated 2026-12-14).** Ongoing project, phase 1 of 5 (simulation) done, plus a desk test of the light panel.
 
 | Basis | Result |
 |---|---|
-| **Run on real hardware** | One 8×8 WS2812B panel ran the colour drill and the arrow drill on an ESP32-WROOM-32 dev board (2026-12-11, seen by eye, serial logs saved). The arrows draw mirrored on this panel; the fix is not re-tested yet. |
+| **Run on real hardware** | One 8×8 WS2812B panel ran the colour drill correctly on an ESP32-WROOM-32 dev board (2026-12-11, seen by eye, serial logs saved). The arrow drill ran too, but drew its arrows mirrored; the fix is not re-tested yet. |
 | **Simulated** | Pod A firmware passed 8 serial tests and 3 drills in the Wokwi simulator, on an earlier version of the sketch (commit 3dd7df8). A Python model of the beam logic detects a break 4.4 to 6.0 ms after the body enters the beam. |
 | **Computed** | Worst-case timing error about 8.1 ms against a ±10 ms target when checked with 240 fps video. Three part-rating problems caught from the datasheets before buying parts. |
 | **Compiled** | GitHub Actions compiles Pod A (simulator and hardware builds) and Pod B and runs the Python tests on every push. |
@@ -21,9 +21,6 @@ Two small battery-powered pods that time a soccer player's sprint and run reacti
 **The one design decision:** the green light is the start and the beam break is the stop. Both are timed by Pod A's own clock, so the two pods never need to agree on the time.
 
 Start with: [Requirements and budgets](docs/requirements.md) · [Pod A firmware](firmware/pod_a/pod_a.ino) · [Beam logic model](tests/test_beam_logic.py) · [Test sheet for the real build](docs/requirements.md#test-sheet) · [Wiring and build](docs/hardware.md)
-
-<!-- PROJECT VIDEO: embed the finished project video here once it is uploaded (LinkedIn or YouTube).
-     Use a small poster image that links to the upload. Do not commit the MP4 (.gitignore blocks it). -->
 
 ## The problem
 

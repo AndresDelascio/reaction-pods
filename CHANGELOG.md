@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24: README opening says the pods are not built
+
+Project state: unchanged. No firmware and no numbers changed.
+
+- **Docs:** the first paragraph now says this is a design and the two pods are not built yet. The status table says the colour drill ran correctly and the arrow drill drew mirrored. The hidden video placeholder comment is gone.
+
 ## 2026-12-14 (later): README leads with the real panel, arrow mapping corrected
 
 Project state: unchanged. Simulation, plus one desk test of the light panel. The two pods are not built.
