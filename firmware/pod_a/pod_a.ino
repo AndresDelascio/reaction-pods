@@ -166,7 +166,7 @@ bool cueActive = false, useT = false, useI = false, useB = false;
 unsigned long cueStart = 0, cueTimeout = 0;
 String cueGlyph;
 
-// Stop a running cue without reporting a result (a drill or "clear" takes over the matrix).
+// Stop a running cue without reporting a result (a drill, "test", "pause" or "clear" takes over the matrix).
 void cancelCue() {
   if (!cueActive) return;
   cueActive = false;
@@ -213,6 +213,7 @@ void startDrill(int m) {
 }
 
 void stopDrill() {
+  cancelCue();                    // pause clears the matrix, so a running cue must not report later
   drillMode = 0;
   px.clear(); px.show();
   Serial.println("{\"ok\":\"pause\"}");
@@ -301,7 +302,7 @@ void handle(String line) {
   String cmd = tok[0];
   uint32_t c;
 
-  if (cmd == "test") runTest();
+  if (cmd == "test") { cancelCue(); drillMode = 0; runTest(); }   // runTest() blocks ~4.8 s, a cue left running would misreport
   else if (cmd == "clear") { cancelCue(); drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
   else if (cmd == "status")
     Serial.printf("{\"tof_mm\":%d,\"g\":%.2f,\"beam\":%d,\"batt_mv\":%d,\"ir\":%d}\n",

@@ -15,7 +15,7 @@ const unsigned long SLOW_MS = 3000, FAST_MS = 1500;
 const unsigned long SHOW_PROGRAM_MS = 1000;  // how long the program number stays up after a press
 const unsigned long DEBOUNCE_MS = 50;        // a press must stay steady this long to count (contacts bounce)
 
-// Same column-snaking map as wroom_video_demo (checked on this panel, IMG_3653).
+// Column-snaking map, same as wroom_arrow_test. Arrow direction not yet re-tested on the panel.
 int idx(int x, int y) { return x * 8 + ((x & 1) ? 7 - y : y); }
 
 const uint32_t COLORS[5] = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF4000};  // orange: tune by eye if it looks too yellow
