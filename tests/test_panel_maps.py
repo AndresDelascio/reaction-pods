@@ -2,6 +2,7 @@
 
 Reads the .ino source as text. It checks that the sketches agree with each other, not that the arrows
 point the right way on the real panel. pod_a.ino still maps the panel by rows, so its map is not compared.
+It does not check the draw loops: swapping x and y in a call to idx() would still pass.
 Run from the repo root:  python -m unittest discover -s tests
 """
 import re

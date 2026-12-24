@@ -87,7 +87,7 @@ class BeamLogic(unittest.TestCase):
             event, _, t = run_cue(pod_b(break_us=brk, phase_us=rng.randint(0, 2 * BURST_US - 1)))
             self.assertEqual(event, "beam")
             lat_ms.append((t - brk) / 1000)
-        # Earlier run of the same model: 4.4 to 6.0 ms, mean 5.3 ms (simulated, not measured).
+        # This seed gives 4.47 to 6.00 ms, mean 5.37 ms (simulated, not measured).
         self.assertGreaterEqual(min(lat_ms), BEAM_GAP_MS - 1)
         self.assertLessEqual(max(lat_ms), BEAM_GAP_MS + 1)
         self.assertAlmostEqual(sum(lat_ms) / len(lat_ms), 5.3, delta=0.3)

@@ -18,7 +18,7 @@
 VL53L0X tof;
 #endif
 
-// ---- Pins (match the wiring table in the README) ----
+// ---- Pins (match the wiring table in docs/hardware.md) ----
 const int PIN_LED = 10, PIN_SDA = 6, PIN_SCL = 7, PIN_IMU_INT = 5;
 const int PIN_BEAM = 4, PIN_IR = 3, PIN_BATT = 0, PIN_TOF_SIM = 1;
 
@@ -314,6 +314,7 @@ void handle(String line) {
   else if (cmd == "show") {
     if (n != 5 || !parseRGB(2, c)) { Serial.println("{\"err\":\"args\"}"); return; }
     if (!drawGlyph(tok[1], c)) { Serial.println("{\"err\":\"glyph\"}"); return; }
+    cancelCue(); drillMode = 0;   // the glyph stays up: no old cue result, no next drill step over it
     Serial.println("{\"ok\":\"show\"}");
   }
   else if (cmd == "cue") {
