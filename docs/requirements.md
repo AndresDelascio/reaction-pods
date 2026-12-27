@@ -27,7 +27,7 @@ Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the
 | Term | Size | Label | Where it comes from |
 |---|---|---|---|
 | `millis()` steps | ±1 ms | computed | Start and stop are both read in whole milliseconds. |
-| Beam-gap detection delay | 4.4 to 6.0 ms, mean 5.3 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py), plot below). After removing the 5.3 ms mean, about ±0.9 ms is left. This holds only if the real loop is much faster than 1 ms (see the assumptions below). |
+| Beam-gap detection delay | 4.5 to 6.0 ms, mean 5.4 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py), plot below). After removing the 5.4 ms mean, about ±0.9 ms is left. This holds only if the real loop is much faster than 1 ms (see the assumptions below). |
 | Light panel update | 0 to about 2 ms | computed | 64 LEDs × 24 bits × 1.25 µs = 1.9 ms to send one frame at 800 kHz (datasheet). The firmware reads the start time after the frame is sent, so most of this should not show up. I keep it as an upper bound until I check it. |
 | Video reference, 240 fps | ±2.1 ms per frame read | computed | 1 / 240 s = 4.2 ms per frame. Each run needs two reads (green, break). |
 | Video reference, 120 fps | ±4.2 ms per frame read | computed | 1 / 120 s = 8.3 ms per frame. |
@@ -113,17 +113,17 @@ The test sheet for the real build. None of these has been run, so there is no re
 
 | Req | Test | Evidence today |
 |---|---|---|
-| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commits 3dd7df8 and 7666cc0. Not yet tested on hardware. |
+| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commits a9dbb04 and 0915c80. Not yet tested on hardware. |
 | R2 | "Timing against video" (20 runs at 240 fps) | Budget above (computed). Not yet tested on hardware. |
 | R3 | Host test `test_one_missed_burst_is_not_a_break`, `test_break_detected_4_to_6_ms_after_body_enters`; "Facility lights" | Host model passes. It models the firmware logic, it is not the firmware. CI checks that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches (`tests/test_firmware_constants.py`); the logic itself is still copied by hand. Not yet tested on hardware. |
-| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. Simulated: passed in Wokwi on commit 7666cc0. Not yet tested on hardware. |
+| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. Simulated: passed in Wokwi on commit 0915c80. Not yet tested on hardware. |
 | R5 | "Beam range" | Not yet tested on hardware. |
 | R6 | "Facility lights" | Not yet tested on hardware. |
 | R7 | "Pod B battery" | Budget above (computed, about 50 h). Not yet tested on hardware. |
 | R8 | "Panel supply voltage" | Design value about 4.1 V (computed). Not yet tested on hardware. |
 | R9 | "Infrared LED current" | 49 to 66 mA peak (computed). Not yet tested on hardware. |
 | R10 | "Drills on the lid" | Not yet tested on hardware. |
-| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commits 3dd7df8 and 7666cc0. |
+| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commits a9dbb04 and 0915c80 (tests 2026-12-24, drills 2026-12-27). |
 
 ## Open checks for the real build
 

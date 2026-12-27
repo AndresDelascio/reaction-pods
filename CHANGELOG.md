@@ -4,8 +4,9 @@
 
 Project state: simulation, plus desk tests of the light panel. The two pods are not built. The Pod A changes were run in Wokwi. Nothing in this entry has been run on hardware. No tuned values and no timing numbers changed.
 
-- **Pod A firmware:** `test` and pause (`p`) now stop a running cue. Before, the cue kept running, so it could report a result after a pause, or a false beam break after the roughly 4.8 s that `test` blocks (computed). Found by reading the code.
-- **Simulator check:** on this version, all 8 serial tests and the three drills passed in Wokwi. Also passed: a beam cue is refused when the beam is already blocked (the 2026-11-30 change, not run until now), and `test` and `p` stop a running cue with no late result. Log: `firmware/pod_a/wokwi_log_2026-12-24.txt`.
+- **Pod A firmware:** `test`, pause (`p`) and `show` now stop a running cue, and `show` also stops a running drill. Before, the cue kept running, so it could report a result after a pause, or a false beam break after the roughly 4.8 s that `test` blocks (computed). Found by reading the code.
+- **Simulator check:** on this version (commit 0915c80), all 8 serial tests passed in Wokwi on 2026-12-24 and the three drills on 2026-12-27. Also passed: a beam cue is refused when the beam is already blocked (the 2026-11-30 change, not run until now); `test`, `p` and `show` stop a running cue with no late result; `show` stops a running drill. Log: `firmware/pod_a/wokwi_log_2026-12-24.txt`.
+- **Corrections:** the simulated beam delay is 4.5 to 6.0 ms, mean 5.4 ms (was written as 4.4 to 6.0, mean 5.3); the error budget does not change. The simulator test table now says to set the controls back before test 5, and runs `status` before `ir on`.
 - **Arrow test sketch:** `wroom_arrow_test.ino` now has the column mapping written on 2026-12-14. The arrow direction has not been re-tested on the panel. `serial_log.txt` is from the 2026-12-11 run, before this change. The comment in `wroom_button_modes.ino` that called the mapping checked is corrected.
 - **Tests:** two new checks fail if the arrow shapes or the column mapping differ between sketches. All 8 Python tests pass.
 - **Compile check:** GitHub Actions now also compiles the desk-test sketches (`firmware/wroom_*`).
