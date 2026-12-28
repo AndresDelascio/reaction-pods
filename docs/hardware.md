@@ -60,12 +60,10 @@ flowchart TB
 
 ## Build it (planned)
 
-These steps are written but not carried out yet. The full guides are in this folder:
+These steps are written but not carried out yet. More in this folder:
 
-- [Build guide (PDF)](reaction-pods-v1-build-guide.pdf): parts list, wiring and bench tests
-- [Build notes (PDF)](reaction-pods-build-notes.pdf): the reasoning and the calculations
-
-The PDFs date from 2026-11-27. Where they differ from [requirements.md](requirements.md) or the firmware, those are right; the known differences are listed at the top of requirements.md.
+- [Build steps](build-steps.md): parts list, bench tests, box drilling, assembly and troubleshooting
+- [Build notes (PDF, 2026-11-27)](reaction-pods-build-notes.pdf): the reasoning and the calculations. Where they differ from [requirements.md](requirements.md) or the firmware, those are right
 
 Parts cost is an estimate: about $244 to $366 CAD with tax for both pods.
 

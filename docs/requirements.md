@@ -2,7 +2,7 @@
 
 This page lists what the pods must do, how much timing error I expect, how much current they draw, and which test checks each requirement. The two pods are not built yet, so no number here is measured.
 
-The two PDFs in this folder were added on 2026-11-27, before the 2026-11-30 corrections. Where they differ from this page or the firmware, this page and the firmware are right. Known differences in the build guide: it gives 60 to 86 mA peak for the infrared LED (corrected: 49 to 66 mA on the 18650 cell, computed below); its matrix supply check has no upper limit (now 3.6 to 4.7 V, R8); and its firmware step says to paste in a beam patch, which is no longer needed because `pod_a.ino` already contains it.
+The [build notes PDF](reaction-pods-build-notes.pdf) dates from 2026-11-27, before the 2026-11-30 corrections. Where it differs from this page or the firmware, this page and the firmware are right.
 
 Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the Python model), **computed** (worked out from other numbers, shown below), **datasheet** (from a part's datasheet), **assumed** (my estimate, to be checked).
 

@@ -11,6 +11,7 @@ Project state: simulation, plus desk tests of the light panel. The two pods are 
 - **Tests:** two new checks fail if the arrow shapes or the column mapping differ between sketches. All 8 Python tests pass.
 - **Compile check:** GitHub Actions now also compiles the desk-test sketches (`firmware/wroom_*`).
 - **Docs:** README status, evidence and test descriptions brought up to date, with steps to run the button drills.
+- **Build guide PDF removed (2026-12-27):** it was out of date. The parts list, bench tests, drilling, assembly and troubleshooting are now in `docs/build-steps.md`, with the infrared LED current, panel supply limit and firmware steps corrected.
 - **Docs, earlier the same day:** the first paragraph now says this is a design and the two pods are not built yet. The status table says the colour drill ran correctly and the arrow drill drew mirrored. The hidden video placeholder comment is gone.
 
 ## 2026-12-20: six drill programs on the BOOT button

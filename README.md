@@ -228,7 +228,7 @@ firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and librar
 firmware/pod_b/   Pod B beam sender sketch
 firmware/wroom_colour_test/, firmware/wroom_arrow_test/   Desk-test sketches for the light panel on an ESP32-WROOM-32, with serial logs and wiring pictures
 firmware/wroom_button_modes/   Six random drill programs on the same panel, switched with the BOOT button
-docs/             Requirements and budgets, wiring and build steps, build guide and build notes (PDFs, 2026-11-27), images
+docs/             Requirements and budgets, wiring, planned build steps, build notes (PDF, 2026-11-27), images
 tests/            Python model of the beam logic, checks that constants, arrow shapes and panel maps match, and the plot script (standard library only)
 .github/          Compile check for every sketch, and the Python tests
 CHANGELOG.md      What changed and when
