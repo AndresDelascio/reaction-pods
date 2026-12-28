@@ -1,15 +1,15 @@
 // Desk test: Pod A's arrow drill on an ESP32-WROOM-32 DevKit + one 8x8 WS2812B panel.
 // Same wiring as wroom_colour_test: GPIO13 (D13) -> DIN, VIN -> 5V, GND -> GND. Upload at 115200 baud.
-// Run 2026-12-11 on an ESP32-WROOM-32 from USB power; arrows seen by eye, serial output in serial_log.txt.
-// Known issue (phone video, 2026-12-14): on this panel the arrows draw mirrored across the diagonal ("up" shows as left,
-// "right" as down). The panel most likely snakes column by column, not row by row. Fix not committed or re-tested yet.
-// Arrows look scrambled? Send 's' over serial to flip the row order (snaking vs straight panel).
+// Run 2026-12-11 on an ESP32-WROOM-32 from USB power with a row map; serial output in serial_log.txt. Phone video of
+// that run showed the arrows mirrored across the diagonal ("up" as left).
+// The column map below was written 2026-12-14 to fix that. It has not been re-tested on the panel.
+// Arrows look scrambled? Send 's' over serial to toggle snaking (alternate columns reversed) on/off.
 #include <Adafruit_NeoPixel.h>
 
 const int PIN_LED = 13;
 const uint8_t BRIGHTNESS = 40;         // of 255, same as the colour test
 const unsigned long ARROW_MS = 3000;   // same as pod_a.ino, drill 1
-bool serpentine = true;                // row-snaking mapping; draws mirrored on this panel (see known issue above)
+bool serpentine = true;                // column-snaking map (see above)
 
 // Bitmaps copied from firmware/pod_a/pod_a.ino
 const uint8_t ARROWS[4][8] = {
@@ -26,7 +26,7 @@ void draw(const uint8_t *rows) {
   for (int y = 0; y < 8; y++)
     for (int x = 0; x < 8; x++)
       if (rows[y] & (0x80 >> x))
-        px.setPixelColor(y * 8 + ((serpentine && (y & 1)) ? 7 - x : x), 0x00FFFF);
+        px.setPixelColor(x * 8 + ((serpentine && (x & 1)) ? 7 - y : y), 0x00FFFF);
   px.show();
 }
 

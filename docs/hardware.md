@@ -1,6 +1,6 @@
 # Hardware: wiring and planned build
 
-The two pods on this page are not built yet. The drawings are plans, not photos. The only hardware run so far is the light-panel desk test at the end of this page. Back to the [README](../README.md).
+The two pods on this page are not built yet. The drawings are plans, not photos. The only hardware run so far is the light panel, in the desk tests at the end of this page. Back to the [README](../README.md).
 
 ## System at a glance
 
@@ -60,16 +60,14 @@ flowchart TB
 
 ## Build it (planned)
 
-These steps are written but not carried out yet. The full guides are in this folder:
+These steps are written but not carried out yet. More in this folder:
 
-- [Build guide (PDF)](reaction-pods-v1-build-guide.pdf): parts list, wiring and bench tests
-- [Build notes (PDF)](reaction-pods-build-notes.pdf): the reasoning and the calculations
-
-The PDFs date from 2026-11-27. Where they differ from [requirements.md](requirements.md) or the firmware, those are right; the known differences are listed at the top of requirements.md.
+- [Build steps](build-steps.md): parts list, bench tests, box drilling, assembly and troubleshooting
+- [Build notes (PDF, 2026-11-27)](reaction-pods-build-notes.pdf): the reasoning and the calculations. Where they differ from [requirements.md](requirements.md) or the firmware, those are right
 
 Parts cost is an estimate: about $244 to $366 CAD with tax for both pods.
 
-Toolchain the CI build uses (compiles only, never run on a board): ESP32 Arduino core 4.0.0, Adafruit NeoPixel 1.15.6, VL53L0X (Pololu) 1.3.1, board ESP32C3 Dev Module with USB CDC On Boot enabled.
+Toolchain the CI build uses for the pod sketches (compiled only, never run on a board): ESP32 Arduino core 4.0.0, Adafruit NeoPixel 1.15.6, VL53L0X (Pololu) 1.3.1, board ESP32C3 Dev Module with USB CDC On Boot enabled.
 
 1. Install **Arduino IDE 2**. In **Boards Manager** install **esp32 by Espressif**.
 2. In **Library Manager** install **Adafruit NeoPixel** and **VL53L0X by Pololu**.
@@ -85,3 +83,5 @@ Toolchain the CI build uses (compiles only, never run on a board): ESP32 Arduino
 *Real hardware: the 8×8 panel showing green in the colour drill, driven by a spare ESP32-WROOM-32 dev board from USB power. A frame from my phone video.*
 
 Three wires: VIN to the panel's 5 V, GND to GND, and GPIO13 straight to the panel's data input, with no level shifter. Brightness 40 of 255. This is not the planned pod wiring above: a different board and a different data pin. The step-by-step wiring pictures are in [firmware/wroom_colour_test/wiring](../firmware/wroom_colour_test/wiring), and the results are in the README under [Evidence](../README.md#evidence).
+
+On 2026-12-20 the same board, panel and wiring ran [six random drill programs](../firmware/wroom_button_modes/wroom_button_modes.ino), switched with the BOOT button ([how to run them](../README.md#run-it-yourself)). The arrow direction has not been re-tested since the 2026-12-11 test drew arrows mirrored.

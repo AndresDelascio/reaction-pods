@@ -18,7 +18,7 @@
 VL53L0X tof;
 #endif
 
-// ---- Pins (match the wiring table in the README) ----
+// ---- Pins (match the wiring table in docs/hardware.md) ----
 const int PIN_LED = 10, PIN_SDA = 6, PIN_SCL = 7, PIN_IMU_INT = 5;
 const int PIN_BEAM = 4, PIN_IR = 3, PIN_BATT = 0, PIN_TOF_SIM = 1;
 
@@ -166,7 +166,7 @@ bool cueActive = false, useT = false, useI = false, useB = false;
 unsigned long cueStart = 0, cueTimeout = 0;
 String cueGlyph;
 
-// Stop a running cue without reporting a result (a drill or "clear" takes over the matrix).
+// Stop a running cue without reporting a result (a drill, "test", "pause" or "clear" takes over the matrix).
 void cancelCue() {
   if (!cueActive) return;
   cueActive = false;
@@ -213,6 +213,7 @@ void startDrill(int m) {
 }
 
 void stopDrill() {
+  cancelCue();                    // pause clears the matrix, so a running cue must not report later
   drillMode = 0;
   px.clear(); px.show();
   Serial.println("{\"ok\":\"pause\"}");
@@ -301,7 +302,7 @@ void handle(String line) {
   String cmd = tok[0];
   uint32_t c;
 
-  if (cmd == "test") runTest();
+  if (cmd == "test") { cancelCue(); drillMode = 0; runTest(); }   // runTest() blocks ~4.8 s, a cue left running would misreport
   else if (cmd == "clear") { cancelCue(); drillMode = 0; px.clear(); px.show(); Serial.println("{\"ok\":\"clear\"}"); }
   else if (cmd == "status")
     Serial.printf("{\"tof_mm\":%d,\"g\":%.2f,\"beam\":%d,\"batt_mv\":%d,\"ir\":%d}\n",
@@ -313,6 +314,7 @@ void handle(String line) {
   else if (cmd == "show") {
     if (n != 5 || !parseRGB(2, c)) { Serial.println("{\"err\":\"args\"}"); return; }
     if (!drawGlyph(tok[1], c)) { Serial.println("{\"err\":\"glyph\"}"); return; }
+    cancelCue(); drillMode = 0;   // the glyph stays up: no old cue result, no next drill step over it
     Serial.println("{\"ok\":\"show\"}");
   }
   else if (cmd == "cue") {

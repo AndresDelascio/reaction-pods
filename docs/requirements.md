@@ -2,7 +2,7 @@
 
 This page lists what the pods must do, how much timing error I expect, how much current they draw, and which test checks each requirement. The two pods are not built yet, so no number here is measured.
 
-The two PDFs in this folder were added on 2026-11-27, before the 2026-11-30 corrections. Where they differ from this page or the firmware, this page and the firmware are right. Known differences in the build guide: it gives 60 to 86 mA peak for the infrared LED (corrected: 49 to 66 mA on the 18650 cell, computed below); its matrix supply check has no upper limit (now 3.6 to 4.7 V, R8); and its firmware step says to paste in a beam patch, which is no longer needed because `pod_a.ino` already contains it.
+The [build notes PDF](reaction-pods-build-notes.pdf) dates from 2026-11-27, before the 2026-11-30 corrections. Where it differs from this page or the firmware, this page and the firmware are right.
 
 Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the Python model), **computed** (worked out from other numbers, shown below), **datasheet** (from a part's datasheet), **assumed** (my estimate, to be checked).
 
@@ -27,7 +27,7 @@ Labels: **measured** (read on real parts, none yet), **simulated** (Wokwi or the
 | Term | Size | Label | Where it comes from |
 |---|---|---|---|
 | `millis()` steps | ±1 ms | computed | Start and stop are both read in whole milliseconds. |
-| Beam-gap detection delay | 4.4 to 6.0 ms, mean 5.3 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py), plot below). After removing the 5.3 ms mean, about ±0.9 ms is left. This holds only if the real loop is much faster than 1 ms (see the assumptions below). |
+| Beam-gap detection delay | 4.5 to 6.0 ms, mean 5.4 ms | simulated | Python model of the gap rule against 600 µs bursts ([tests/test_beam_logic.py](../tests/test_beam_logic.py), plot below). After removing the 5.4 ms mean, about ±0.9 ms is left. This holds only if the real loop is much faster than 1 ms (see the assumptions below). |
 | Light panel update | 0 to about 2 ms | computed | 64 LEDs × 24 bits × 1.25 µs = 1.9 ms to send one frame at 800 kHz (datasheet). The firmware reads the start time after the frame is sent, so most of this should not show up. I keep it as an upper bound until I check it. |
 | Video reference, 240 fps | ±2.1 ms per frame read | computed | 1 / 240 s = 4.2 ms per frame. Each run needs two reads (green, break). |
 | Video reference, 120 fps | ±4.2 ms per frame read | computed | 1 / 120 s = 8.3 ms per frame. |
@@ -113,20 +113,20 @@ The test sheet for the real build. None of these has been run, so there is no re
 
 | Req | Test | Evidence today |
 |---|---|---|
-| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commit 3dd7df8. Not yet tested on hardware. |
+| R1 | Wokwi test 4 (`cue ... b`, slide switch); "Timing against video" on the test sheet | Simulated: passed on commits a9dbb04 and 0915c80. Not yet tested on hardware. |
 | R2 | "Timing against video" (20 runs at 240 fps) | Budget above (computed). Not yet tested on hardware. |
 | R3 | Host test `test_one_missed_burst_is_not_a_break`, `test_break_detected_4_to_6_ms_after_body_enters`; "Facility lights" | Host model passes. It models the firmware logic, it is not the firmware. CI checks that the model's `BEAM_GAP_MS` and `BURST_US` match the sketches (`tests/test_firmware_constants.py`); the logic itself is still copied by hand. Not yet tested on hardware. |
-| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. The firmware change has not been run in Wokwi yet. Not yet tested on hardware. |
+| R4 | Host test `test_no_beam_at_start_is_refused`; Wokwi: `cue up 0 255 0 b 30000` with the switch set to "blocked" should answer `{"err":"beam"}` | Host model passes. Simulated: passed in Wokwi on commit 0915c80. Not yet tested on hardware. |
 | R5 | "Beam range" | Not yet tested on hardware. |
 | R6 | "Facility lights" | Not yet tested on hardware. |
 | R7 | "Pod B battery" | Budget above (computed, about 50 h). Not yet tested on hardware. |
 | R8 | "Panel supply voltage" | Design value about 4.1 V (computed). Not yet tested on hardware. |
 | R9 | "Infrared LED current" | 49 to 66 mA peak (computed). Not yet tested on hardware. |
 | R10 | "Drills on the lid" | Not yet tested on hardware. |
-| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commit 3dd7df8. Must be re-run after the firmware changes made since. |
+| R11 | Wokwi tests 1 to 8 and drills 1 to 3 | Simulated: passed on commits a9dbb04 and 0915c80 (tests 2026-12-24, drills 2026-12-27). |
 
 ## Open checks for the real build
 
 - **Battery reading on Pod A.** The low-battery sleep is off in the first build (`BATT_MONITOR = false` in `pod_a.ino`), because Pod A runs from a USB power bank and the wiring table has no divider. With the sleep on and GPIO0 unconnected, a floating reading between 1.0 V and 3.4 V (after the ×2) would put Pod A into deep sleep 10 s after boot. `status` still prints `batt_mv`, which reads a floating pin until a divider is fitted. Set `BATT_MONITOR` to true only with the 100 k / 100 k divider in place.
 - **Power bank auto-off.** Many power banks switch off below a minimum current. Pod A draws about 60 to 90 mA with the panel dark (computed), which may be close to that limit. Check with the panel blank for 5 minutes.
-- **Blocking waits.** The drills use timers, but two places still wait with `delay()`: 200 ms after each cue result, and about 4.8 s during `test` (7 × 600 ms + 600 ms). Commands typed during these waits are held until the wait ends. This does not change a measured time.
+- **Blocking waits.** The drills use timers, but two places still wait with `delay()`: 200 ms after each cue result, and about 4.8 s during `test` (7 × 600 ms + 600 ms). Commands typed during these waits are held until the wait ends. `test` stops a running cue before it starts (changed 2026-12-24, checked in Wokwi), so the wait cannot end up in a timed run.
