@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29: four colours in the button drills
+
+- **Firmware:** `wroom_button_modes` now uses only red, blue, yellow and white. Green and orange were hard to tell apart from yellow at the training facility. Arrows changed from cyan to white. White is set to 2/3 level, so a full white panel draws about the same current as yellow (about 400 mA, computed). Not changed: timing and brightness.
+- **Hardware test:** uploaded to the ESP32-WROOM-32 board. Program 1 logged 15 cues in 45 s, only the four colours, no repeats (`firmware/wroom_button_modes/serial_log.txt`). Programs 2 to 6 were not logged.
+
 ## 2026-12-24: cue fixes, column mapping in the arrow test, README up to date
 
 Project state: simulation, plus desk tests of the light panel. The two pods are not built. The Pod A changes were run in Wokwi. Nothing in this entry has been run on hardware. No tuned values and no timing numbers changed.

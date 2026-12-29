@@ -97,11 +97,13 @@ One 8×8 WS2812B panel on an ESP32-WROOM-32 dev board, powered from USB. Three w
 
 | Program | Cues | Change every |
 |---|---|---|
-| 1, 2 | Red, green, yellow, blue, orange | 3 s, 1.5 s |
-| 3, 4 | Up, right, down, left arrows | 3 s, 1.5 s |
-| 5, 6 | The five colours and the numbers 1 to 3, mixed (the player checks their shoulder and calls out what they see) | 3 s, 1.5 s |
+| 1, 2 | Red, blue, yellow, white | 3 s, 1.5 s |
+| 3, 4 | Up, right, down, left arrows (white) | 3 s, 1.5 s |
+| 5, 6 | The four colours and the numbers 1 to 3 (white), mixed (the player checks their shoulder and calls out what they see) | 3 s, 1.5 s |
 
-On the board, program 1 logged green, yellow, red, yellow on serial over 12 s (one change every 3 s, no repeats; the log was not saved), and I checked by hand that BOOT steps through the programs. Not checked: orange (`0xFF4000`) by eye, and the arrow direction in programs 3 and 4.
+The first version also used green and orange. They were hard to tell apart from yellow at the training facility, so the set is now red, blue, yellow and white. On 2026-12-29 program 1 ran on the board with the new colours: 15 cues in 45 s, only those four colours, no repeats ([serial log](firmware/wroom_button_modes/serial_log.txt)).
+
+I checked by hand on the first version that BOOT steps through the programs. Not checked: programs 2 to 6 on serial with the new colours, and the arrow direction in programs 3 and 4.
 
 What the desk tests do not show: these are three short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check.
 
