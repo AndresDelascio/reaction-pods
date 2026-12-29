@@ -15,11 +15,14 @@ const unsigned long SLOW_MS = 3000, FAST_MS = 1500;
 const unsigned long SHOW_PROGRAM_MS = 1000;  // how long the program number stays up after a press
 const unsigned long DEBOUNCE_MS = 50;        // a press must stay steady this long to count (contacts bounce)
 
-// Column-snaking map, same as wroom_arrow_test. Arrow direction not yet re-tested on the panel.
+// Column-snaking map, same as wroom_arrow_test. Arrows and digits checked on video, 2026-12-28.
 int idx(int x, int y) { return x * 8 + ((x & 1) ? 7 - y : y); }
 
-const uint32_t COLORS[5] = {0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF4000};  // orange: tune by eye if it looks too yellow
-const char *COLOR_NAMES[5] = {"red", "green", "yellow", "blue", "orange"};
+// Orange and green were hard to tell apart from yellow at the facility, so only these four are used.
+// White is at 2/3 level: a full white panel then draws about the same current as yellow (about 400 mA, computed) instead of 600 mA.
+const int N_COLORS = 4;
+const uint32_t COLORS[N_COLORS] = {0xFF0000, 0x0000FF, 0xFFFF00, 0xAAAAAA};
+const char *COLOR_NAMES[N_COLORS] = {"red", "blue", "yellow", "white"};
 const uint8_t ARROWS[4][8] = {
   {0x18,0x3C,0x7E,0xFF,0x18,0x18,0x18,0x18},   // up
   {0x08,0x0C,0x0E,0xFF,0xFF,0x0E,0x0C,0x08},   // right
@@ -33,12 +36,12 @@ const uint8_t DIGITS[6][8] = {               // 1-6: numbers for programs 5-6, a
   {0x0C,0x1C,0x2C,0x4C,0x7E,0x0C,0x0C,0x0C},
   {0x7E,0x60,0x60,0x7C,0x06,0x06,0x66,0x3C},
   {0x3C,0x66,0x60,0x7C,0x66,0x66,0x66,0x3C}};
-const uint32_t ARROW_COLOR = 0x00FFFF, NUMBER_COLOR = 0xFFFFFF, PROGRAM_COLOR = 0xFF00FF;
+const uint32_t ARROW_COLOR = 0xFFFFFF, NUMBER_COLOR = 0xFFFFFF, PROGRAM_COLOR = 0xFF00FF;
 
-enum CueSet { COLOURS, ARROWS_SET, MIXED };   // MIXED = the 5 colours + the numbers 1-3
+enum CueSet { COLOURS, ARROWS_SET, MIXED };   // MIXED = the colours + the numbers 1-3
 const struct { CueSet set; unsigned long ms; } PROGRAMS[6] = {
   {COLOURS, SLOW_MS}, {COLOURS, FAST_MS}, {ARROWS_SET, SLOW_MS}, {ARROWS_SET, FAST_MS}, {MIXED, SLOW_MS}, {MIXED, FAST_MS}};
-const int SET_SIZE[3] = {5, 4, 8};
+const int SET_SIZE[3] = {N_COLORS, 4, N_COLORS + 3};
 
 Adafruit_NeoPixel px(64, PIN_LED, NEO_GRB + NEO_KHZ800);
 int program = 0, lastCue = -1;
@@ -67,12 +70,12 @@ void showNextCue() {
   if (set == ARROWS_SET) {
     drawGlyph(ARROWS[lastCue], ARROW_COLOR);
     Serial.printf("{\"event\":\"arrow\",\"dir\":\"%s\"}\n", ARROW_NAMES[lastCue]);
-  } else if (lastCue < 5) {
+  } else if (lastCue < N_COLORS) {
     fill(COLORS[lastCue]);
     Serial.printf("{\"event\":\"color\",\"color\":\"%s\"}\n", COLOR_NAMES[lastCue]);
   } else {
-    drawGlyph(DIGITS[lastCue - 5], NUMBER_COLOR);
-    Serial.printf("{\"event\":\"number\",\"value\":%d}\n", lastCue - 4);
+    drawGlyph(DIGITS[lastCue - N_COLORS], NUMBER_COLOR);
+    Serial.printf("{\"event\":\"number\",\"value\":%d}\n", lastCue - N_COLORS + 1);
   }
 }
 

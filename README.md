@@ -1,26 +1,67 @@
 # Reaction Pods
 
-A design for two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane. The pods are not built yet; so far one light panel has run on a dev board. A personal project by Andres Delascio, Mechanical Engineering Graduate.
+A design for two small battery-powered pods that time a soccer player's sprint and run reaction drills: one pod shows the light and keeps the clock, the other sends an infrared beam across the lane. The two pods are not built yet. What works today is the light half: one panel on a stand that runs six random drill programs, which I have used in ball drills. A personal project by Andres Delascio, Mechanical Engineering Graduate.
 
 <p align="center">
-  <img src="docs/images/desk-test-red-green.webp" width="360" alt="Real hardware at real speed: an 8×8 LED panel wired to an ESP32-WROOM-32 dev board on a breadboard switches from red to dark to green">
+  <img src="docs/images/facility-arrow-drill.webp" width="640" alt="Clip of a player passing, looking back at a lit panel on a stand, receiving the ball and moving it left; an inset at the top right shows the arrow on the panel">
 </p>
 
-*Real hardware, real speed: my colour drill switching the 8×8 light panel from red to green on a spare ESP32-WROOM-32 dev board. Lights only: no beam, no sensor, no timing. From my phone video of the desk test.*
+*The light panel in an arrow drill at an indoor training facility, 2026-12-28, real speed. I pass, check my shoulder, receive and take a touch. The inset enlarges the panel. Lights only: no beam, no sensor and no player timing.*
 
-**Where it stands (last updated 2026-12-24).** Ongoing project, phase 1 of 5 (simulation) done, plus desk tests of the light panel.
+**[Project portfolio (PDF, 6 pages)](docs/reaction-pods-portfolio.pdf)**: how it works, the wiring, the code, the six programs and what comes next, with pictures.
+
+**Where it stands (last updated 2026-12-29).** Ongoing project, phase 1 of 5 (simulation) done, plus desk tests and first drills with the light panel.
 
 | Basis | Result |
 |---|---|
-| **Run on real hardware** | One 8×8 WS2812B panel ran the colour drill correctly on an ESP32-WROOM-32 dev board (2026-12-11, seen by eye, serial logs saved). The arrow drill ran too, but drew its arrows mirrored; the fix is in the code but not re-tested yet. Six random drill programs, switched with the board's BOOT button, ran on 2026-12-20 (program 1 logged on serial for 12 s, button checked by hand). |
+| **Run on real hardware** | One 8×8 WS2812B panel ran the colour drill correctly on an ESP32-WROOM-32 dev board (2026-12-11, seen by eye, serial logs saved). The first arrows were mirrored; video from 2026-12-28 shows all four the right way round after the fix. Six random drill programs, switched with the board's BOOT button, have run since 2026-12-20 and were used in ball drills on 2026-12-28. |
+| **Measured from video** | The panel holds its cue timing: 3.000 s average over 42 cues set to 3 s. This is the timing of the lights, not of a player. [How](#cue-timing-measured-from-video). |
 | **Simulated** | Pod A firmware passed 8 serial tests and 3 drills in the Wokwi simulator, re-run on the current version (tests 2026-12-24, drills 2026-12-27). A Python model of the beam logic detects a break 4.5 to 6.0 ms after the body enters the beam. |
 | **Computed** | Worst-case timing error about 8.1 ms against a ±10 ms target when checked with 240 fps video. Three part-rating problems caught from the datasheets before buying parts. |
 | **Compiled** | GitHub Actions compiles Pod A (simulator and hardware builds), Pod B and the desk-test sketches, and runs the Python tests, on every push. |
-| **Not built, not measured** | The two pods, the infrared beam and every timing number. No time on this page is measured. |
+| **Not built, not measured** | The two pods, the infrared beam and every sprint timing number. No reaction time or sprint time on this page is measured. |
 
 **The one design decision:** the green light is the start and the beam break is the stop. Both are timed by Pod A's own clock, so the two pods never need to agree on the time.
 
 Start with: [Button drills, the sketch that runs on the real panel](firmware/wroom_button_modes/wroom_button_modes.ino) ([how to run it](#run-it-yourself)) · [Requirements and budgets](docs/requirements.md) · [Pod A firmware](firmware/pod_a/pod_a.ino) · [Beam logic model](tests/test_beam_logic.py) · [Test sheet for the real build](docs/requirements.md#test-sheet) · [Wiring and build](docs/hardware.md)
+
+## The trainer in use
+
+The first working piece is a single-panel trainer: one light panel on a stand, six random drill programs, one button. It sets the rhythm of a drill. It does not sense the player or the ball.
+
+### From a phone to the panel
+
+| Old setup, 2026-11-16 | First panel, 2026-12-11 | New setup, 2026-12-28 |
+|:---:|:---:|:---:|
+| <img src="docs/images/old-setup-phone.jpg" width="250" alt="A phone on a hand-held tripod over turf, showing a black number 3 on a red screen"> | <img src="docs/images/desk-test-panel-green.jpg" width="250" alt="The 8×8 LED panel lit green on a desk, wired to an ESP32 on a breadboard"> | <img src="docs/images/facility-stand.jpg" width="250" alt="The LED panel and ESP32 clamped to the top of a tall black stand on indoor turf, showing a blue arrow"> |
+| A phone on a tripod showing a colour and a number | Panel and ESP32 on a breadboard | The same panel and board on a stand |
+
+### One repetition
+
+<img src="docs/images/facility-one-rep.jpg" width="720" alt="Four frames of one repetition: passing the ball, looking back over the shoulder, receiving the ball, and taking it away with the next touch, with the lit panel on a stand behind">
+
+*Four frames from my drill video, 2026-12-28. The ball goes to a wall that is off camera. While it is away I check my shoulder, then I receive it and take the next touch.*
+
+### Colour drill with cones
+
+<img src="docs/images/facility-colour-drill.webp" width="640" alt="Clip of ball work beside blue, red and yellow cones while the panel changes colour; an inset at the top left shows the panel enlarged">
+
+*Six seconds at real speed, 2026-12-28, with the panel enlarged at the top left. The idea is to take the ball to the cone that matches the light. This was an early practice run and I did not do that on every repetition.*
+
+### The complete setup
+
+| The whole stand, then up close | BOOT changes the program |
+|:---:|:---:|
+| <img src="docs/images/facility-setup-tour.webp" width="270" alt="Clip that starts on the whole stand, moves in to the panel and steps through all six programs with the button"> | <img src="docs/images/facility-boot-press.webp" width="420" alt="Close-up clip: a thumb presses the ESP32's BOOT button, the panel changes from a blue arrow to a magenta 5, then to a white number 3 and to orange"> |
+| All six programs in 18 seconds, 2026-12-22 | Program 4 (arrows) to program 5 (colours and numbers), 2026-12-28 |
+
+### The six programs
+
+<img src="docs/images/six-programs.webp" width="800" alt="Six pairs of photos, one pair per program: the program number in magenta on the left and one of its cues on the right. 1 colours slow, 2 colours fast, 3 arrows slow, 4 arrows fast, 5 colours and numbers slow, 6 colours and numbers fast">
+
+*Each press shows the program number in magenta for one second, then the drill starts. What each program does is in the [table below](#six-programs).*
+
+All of these clips were filmed with the first colour set, which also had green and orange and drew the arrows in cyan. The code now uses red, blue, yellow and white, with white arrows, because green and orange were hard to tell apart from yellow at the facility.
 
 ## The problem
 
@@ -91,19 +132,35 @@ One 8×8 WS2812B panel on an ESP32-WROOM-32 dev board, powered from USB. Three w
 
 *Real hardware, real speed: the arrow drill on the panel on 2026-12-11, before the mapping change, from my phone video. These arrows are mirrored.*
 
-**Bug found on video: the arrows draw mirrored.** The sketch stepped through up, right, down, left. On the filmed panel they pointed left, down, right, up. The order turns the wrong way round, so this is a mirror across the diagonal, not a rotation, and turning the panel cannot fix it. It fits a panel whose LEDs snake column by column, while the sketch mapped them row by row. Both sketches that draw arrows on this panel now use a column mapping, but the arrow direction has not been re-tested. `pod_a.ino` still maps rows, so its arrows would be wrong on this panel, and setting `SERPENTINE` to true would not be enough.
+**Bug found on video: the arrows draw mirrored.** The sketch stepped through up, right, down, left. On the filmed panel they pointed left, down, right, up. The order turns the wrong way round, so this is a mirror across the diagonal, not a rotation, and turning the panel cannot fix it. It fits a panel whose LEDs snake column by column, while the sketch mapped them row by row. Both sketches that draw arrows on this panel now use a column mapping. **Checked on video, 2026-12-28:** with `wroom_button_modes`, all four arrows and the digits 1 to 6 are the right way round, compared with the shapes in the sketch. They were not compared with a serial log, and `wroom_arrow_test` itself was not run again. `pod_a.ino` still maps rows, so its arrows would be wrong on this panel, and setting `SERPENTINE` to true would not be enough.
 
-**Six drill programs on the BOOT button (run on the board 2026-12-20).** [firmware/wroom_button_modes](firmware/wroom_button_modes/wroom_button_modes.ino) runs on the same wiring. Each press of BOOT moves to the next program. Every cue is random and never the same as the one before it. [Steps to run it](#run-it-yourself).
+#### Six programs
+
+Run on the board since 2026-12-20. [firmware/wroom_button_modes](firmware/wroom_button_modes/wroom_button_modes.ino) runs on the same wiring. Each press of BOOT moves to the next program. Every cue is random and never the same as the one before it. [Steps to run it](#run-it-yourself).
 
 | Program | Cues | Change every |
 |---|---|---|
-| 1, 2 | Red, green, yellow, blue, orange | 3 s, 1.5 s |
-| 3, 4 | Up, right, down, left arrows | 3 s, 1.5 s |
-| 5, 6 | The five colours and the numbers 1 to 3, mixed (the player checks their shoulder and calls out what they see) | 3 s, 1.5 s |
+| 1, 2 | Red, blue, yellow, white | 3 s, 1.5 s |
+| 3, 4 | Up, right, down, left arrows (white) | 3 s, 1.5 s |
+| 5, 6 | The four colours and the numbers 1 to 3 (white), mixed (the player checks their shoulder and calls out what they see) | 3 s, 1.5 s |
 
-On the board, program 1 logged green, yellow, red, yellow on serial over 12 s (one change every 3 s, no repeats; the log was not saved), and I checked by hand that BOOT steps through the programs. Not checked: orange (`0xFF4000`) by eye, and the arrow direction in programs 3 and 4.
+The first version also used green and orange. They were hard to tell apart from yellow at the training facility, so the set is now red, blue, yellow and white. On 2026-12-29 program 1 ran on the board with the new colours: 15 cues in 45 s, only those four colours, no repeats ([serial log](firmware/wroom_button_modes/serial_log.txt)).
 
-What the desk tests do not show: these are three short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check.
+I checked by hand on the first version that BOOT steps through the programs. Not checked: programs 2 to 6 with the new colours.
+
+#### Cue timing, measured from video
+
+I found the frames where the panel changes in three facility clips, filmed with the first colour set. The timing code has not changed since.
+
+| What | Set in the sketch | Measured | Sample |
+|---|---|---|---|
+| Slow cue interval | 3000 ms | 3.000 s average | 42 intervals, two clips at 30 frames/s |
+| Fast cue interval | 1500 ms | 1.49 s average | 2 intervals, one clip at 60 frames/s |
+| Program number on screen | 1000 ms | 1.00 s average | 5 button presses, one clip at 60 frames/s |
+
+One frame is 33 ms at 30 frames/s and 17 ms at 60 frames/s, so a single interval is only that exact. Two fast intervals are a small sample.
+
+What the desk tests do not show: these are three short test sketches, not `pod_a.ino`, which is written for the ESP32-C3 pins. No beam, no sensor and no player timing was tested. The 3.3 V data line worked without a level shifter on this one panel at this brightness; that is one observation, not a margin check.
 
 ### Simulated (Wokwi, 2026-11-27 and 2026-12-24)
 
@@ -153,7 +210,7 @@ From [docs/requirements.md](docs/requirements.md#assumptions-that-could-move-the
 - **Receiver limits, not checked.** The 600 µs burst (about 23 cycles of 38 kHz) has not been checked against the TSOP38238 datasheet limits for burst length and gap. The receiver's response time is not in the budget yet.
 - **Pod B burst timing, not measured.** The real gap is slightly longer than 600 µs.
 - **The model is a hand copy** of the firmware logic.
-- **Panel mapping.** The column mapping for the desk-test panel is not re-tested, and `pod_a.ino` does not have it yet.
+- **Panel mapping.** `pod_a.ino` does not have the column mapping that this panel needs yet.
 
 ## Roadmap
 
@@ -228,7 +285,7 @@ firmware/pod_a/   Pod A sketch, plus the Wokwi circuit (diagram.json) and librar
 firmware/pod_b/   Pod B beam sender sketch
 firmware/wroom_colour_test/, firmware/wroom_arrow_test/   Desk-test sketches for the light panel on an ESP32-WROOM-32, with serial logs and wiring pictures
 firmware/wroom_button_modes/   Six random drill programs on the same panel, switched with the BOOT button
-docs/             Requirements and budgets, wiring, planned build steps, build notes (PDF, 2026-11-27), images
+docs/             Requirements and budgets, wiring, planned build steps, build notes (PDF, 2026-11-27), project portfolio (PDF, 2026-12-29), images
 tests/            Python model of the beam logic, checks that constants, arrow shapes and panel maps match, and the plot script (standard library only)
 .github/          Compile check for every sketch, and the Python tests
 CHANGELOG.md      What changed and when

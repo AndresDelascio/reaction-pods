@@ -1,6 +1,6 @@
 # Hardware: wiring and planned build
 
-The two pods on this page are not built yet. The drawings are plans, not photos. The only hardware run so far is the light panel, in the desk tests at the end of this page. Back to the [README](../README.md).
+The two pods on this page are not built yet. The drawings are plans, not photos. The only hardware run so far is the light panel: the desk tests at the end of this page and the [drills on a stand](../README.md#the-trainer-in-use). Back to the [README](../README.md).
 
 ## System at a glance
 
@@ -84,4 +84,4 @@ Toolchain the CI build uses for the pod sketches (compiled only, never run on a 
 
 Three wires: VIN to the panel's 5 V, GND to GND, and GPIO13 straight to the panel's data input, with no level shifter. Brightness 40 of 255. This is not the planned pod wiring above: a different board and a different data pin. The step-by-step wiring pictures are in [firmware/wroom_colour_test/wiring](../firmware/wroom_colour_test/wiring), and the results are in the README under [Evidence](../README.md#evidence).
 
-On 2026-12-20 the same board, panel and wiring ran [six random drill programs](../firmware/wroom_button_modes/wroom_button_modes.ino), switched with the BOOT button ([how to run them](../README.md#run-it-yourself)). The arrow direction has not been re-tested since the 2026-12-11 test drew arrows mirrored.
+On 2026-12-20 the same board, panel and wiring ran [six random drill programs](../firmware/wroom_button_modes/wroom_button_modes.ino), switched with the BOOT button ([how to run them](../README.md#run-it-yourself)). The 2026-12-11 test drew arrows mirrored. Video from 2026-12-28 shows all four the right way round with the column mapping.

@@ -1,0 +1,17 @@
+Serial output, program 1, first 45 s after upload. ESP32-WROOM-32 on COM3, 115200 baud, 2026-12-29.
+{"event":"program","n":1,"ms":3000}
+{"event":"color","color":"white"}
+{"event":"color","color":"yellow"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"yellow"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"yellow"}
+{"event":"color","color":"red"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"red"}
+{"event":"color","color":"yellow"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"red"}
+{"event":"color","color":"blue"}
+{"event":"color","color":"yellow"}
+{"event":"color","color":"white"}

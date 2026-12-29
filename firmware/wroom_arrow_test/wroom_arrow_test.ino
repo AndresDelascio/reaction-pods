@@ -2,7 +2,8 @@
 // Same wiring as wroom_colour_test: GPIO13 (D13) -> DIN, VIN -> 5V, GND -> GND. Upload at 115200 baud.
 // Run 2026-12-11 on an ESP32-WROOM-32 from USB power with a row map; serial output in serial_log.txt. Phone video of
 // that run showed the arrows mirrored across the diagonal ("up" as left).
-// The column map below was written 2026-12-14 to fix that. It has not been re-tested on the panel.
+// The column map below was written 2026-12-14 to fix that. This sketch has not been run again since;
+// wroom_button_modes uses the same map, and video from 2026-12-28 shows its four arrows the right way round.
 // Arrows look scrambled? Send 's' over serial to toggle snaking (alternate columns reversed) on/off.
 #include <Adafruit_NeoPixel.h>
 
