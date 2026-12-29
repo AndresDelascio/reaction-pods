@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29: facility videos, program pictures and a project portfolio
+
+Project state: simulation, desk tests, and a single-panel trainer used in ball drills on a stand. The two pods are not built. No code behaviour changed in this entry.
+
+- **Hardware test:** video from the training facility (2026-12-28) shows all four arrows and the digits 1 to 6 the right way round, so the column mapping is right for this panel. Compared with the shapes in the sketch, not with a serial log.
+- **Measured:** cue timing of the panel from video. 3.000 s average over 42 slow cues (set to 3 s), 1.49 s over 2 fast cues (set to 1.5 s). No sprint or reaction time was measured.
+- **Images:** clips of the arrow and colour drills, the complete setup and a program change, a still for each of the six programs, and old and new setup photos. They show the first colour set.
+- **Docs:** new 6-page portfolio, `docs/reaction-pods-portfolio.pdf`. The README has a new section, "The trainer in use".
+- **Comments:** the notes in both arrow sketches that called the arrow direction not re-tested are corrected.
+
 ## 2026-12-29: four colours in the button drills
 
 - **Firmware:** `wroom_button_modes` now uses only red, blue, yellow and white. Green and orange were hard to tell apart from yellow at the training facility. Arrows changed from cyan to white. White is set to 2/3 level, so a full white panel draws about the same current as yellow (about 400 mA, computed). Not changed: timing and brightness.
